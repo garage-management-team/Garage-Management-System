@@ -8,23 +8,27 @@ import org.example.garageservicebackend.repository.BookingRepository;
 import org.example.garageservicebackend.repository.ServiceSlotRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.example.garageservicebackend.event.BookingEventProducer;
+import org.example.garageservicebackend.event.BookingStatusEvent;
 
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final ServiceSlotRepository serviceSlotRepository;
+    private final BookingEventProducer bookingEventProducer;
 
     public BookingService(
             BookingRepository bookingRepository,
-            ServiceSlotRepository serviceSlotRepository
+            ServiceSlotRepository serviceSlotRepository,
+            BookingEventProducer bookingEventProducer
     ) {
         this.bookingRepository = bookingRepository;
         this.serviceSlotRepository = serviceSlotRepository;
+        this.bookingEventProducer = bookingEventProducer;
     }
     @Transactional
     public Booking processBookingRequest(BookingRequestedEvent event) {
@@ -97,6 +101,22 @@ public class BookingService {
         }
 
         // 8. Save the booking
-        return bookingRepository.save(booking);
+        // 8. Save the booking
+        Booking savedBooking = bookingRepository.save(booking);
+
+// 9. Create the booking status event
+        BookingStatusEvent statusEvent = new BookingStatusEvent(
+                savedBooking.getBookingId(),
+                savedBooking.getCustomerId(),
+                savedBooking.getVehicleId(),
+                savedBooking.getSlot().getSlotId(),
+                savedBooking.getBookingStatus(),
+                savedBooking.getRejectionReason()
+        );
+
+// 10. Publish the event to Kafka
+        bookingEventProducer.publishBookingStatus(statusEvent);
+
+        return savedBooking;
     }
 }

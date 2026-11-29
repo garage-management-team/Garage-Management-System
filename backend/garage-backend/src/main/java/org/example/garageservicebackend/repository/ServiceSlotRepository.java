@@ -2,6 +2,12 @@ package org.example.garageservicebackend.repository;
 
 import org.example.garageservicebackend.entity.ServiceSlot;
 import org.springframework.data.jpa.repository.JpaRepository;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -32,4 +38,7 @@ public interface ServiceSlotRepository
             LocalTime startTime,
             UUID slotId
     );
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM ServiceSlot s WHERE s.slotId = :slotId")
+    Optional<ServiceSlot> findByIdWithLock(@Param("slotId") UUID slotId);
 }

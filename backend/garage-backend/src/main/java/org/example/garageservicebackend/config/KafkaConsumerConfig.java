@@ -9,6 +9,7 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
+import org.example.garageservicebackend.event.BookingRequestedEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,7 +21,7 @@ public class KafkaConsumerConfig {
     private String bootstrapServers;
 
     @Bean
-    public ConsumerFactory<String, Object> consumerFactory() {
+    public ConsumerFactory<String, BookingRequestedEvent> consumerFactory() {
 
         Map<String, Object> config = new HashMap<>();
 
@@ -43,16 +44,8 @@ public class KafkaConsumerConfig {
         );
 
         // Message value deserializer
-        config.put(
-                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
-                JsonDeserializer.class
-        );
-
-        // JSON deserializer configuration
-        JsonDeserializer<Object> jsonDeserializer =
-                new JsonDeserializer<>(Object.class);
-
-        jsonDeserializer.addTrustedPackages("*");
+        JsonDeserializer<BookingRequestedEvent> jsonDeserializer =
+                new JsonDeserializer<>(BookingRequestedEvent.class, false);
 
         return new DefaultKafkaConsumerFactory<>(
                 config,
@@ -62,10 +55,10 @@ public class KafkaConsumerConfig {
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, Object>
+    public ConcurrentKafkaListenerContainerFactory<String, BookingRequestedEvent>
     kafkaListenerContainerFactory() {
 
-        ConcurrentKafkaListenerContainerFactory<String, Object> factory =
+        ConcurrentKafkaListenerContainerFactory<String, BookingRequestedEvent> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
 
         factory.setConsumerFactory(consumerFactory());
