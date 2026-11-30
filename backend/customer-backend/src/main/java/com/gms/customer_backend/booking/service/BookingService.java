@@ -133,11 +133,7 @@ public class BookingService {
                         savedBooking.getCustomer().getCustomerId(),
                         savedBooking.getVehicle().getVehicleId(),
                         savedBooking.getServiceId(),
-                        savedBooking.getServiceName(),
                         savedBooking.getGarageSlotId(),
-                        savedBooking.getBookingDate(),
-                        savedBooking.getStartTime(),
-                        savedBooking.getEndTime(),
                         savedBooking.getCustomerNote()
                 );
 

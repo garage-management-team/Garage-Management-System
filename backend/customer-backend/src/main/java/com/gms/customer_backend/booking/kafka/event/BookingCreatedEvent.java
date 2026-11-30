@@ -6,23 +6,10 @@ import java.util.UUID;
 public record BookingCreatedEvent(
 
         UUID bookingId,
-
         UUID customerId,
-
         UUID vehicleId,
-
         UUID serviceId,
-
-        String serviceName,
-
-        UUID garageSlotId,
-
-        LocalDate bookingDate,
-
-        LocalTime startTime,
-
-        LocalTime endTime,
-
+        UUID slotId,
         String customerNote
 
 ) {

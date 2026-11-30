@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class BookingKafkaProducer {
 
-    private static final String TOPIC = "booking-requests";
+    private static final String TOPIC = "booking.requested";
 
     private final KafkaTemplate<String, BookingCreatedEvent> kafkaTemplate;
 
