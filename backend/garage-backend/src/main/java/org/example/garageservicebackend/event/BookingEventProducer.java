@@ -1,36 +1,36 @@
-package org.example.garageservicebackend.event;
+    package org.example.garageservicebackend.event;
 
-import org.example.garageservicebackend.entity.Booking.BookingStatus;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.stereotype.Component;
+    import org.example.garageservicebackend.entity.Booking.BookingStatus;
+    import org.springframework.kafka.core.KafkaTemplate;
+    import org.springframework.stereotype.Component;
 
-@Component
-public class BookingEventProducer {
+    @Component
+    public class BookingEventProducer {
 
-    private static final String PENDING_TOPIC = "booking.pending";
-    private static final String CONFIRMED_TOPIC = "booking.confirmed";
-    private static final String REJECTED_TOPIC = "booking.rejected";
+        private static final String PENDING_TOPIC = "booking.pending";
+        private static final String CONFIRMED_TOPIC = "booking.confirmed";
+        private static final String REJECTED_TOPIC = "booking.rejected";
 
-    private final KafkaTemplate<String, BookingStatusEvent> kafkaTemplate;
+        private final KafkaTemplate<String, BookingStatusEvent> kafkaTemplate;
 
-    public BookingEventProducer(
-            KafkaTemplate<String, BookingStatusEvent> kafkaTemplate
-    ) {
-        this.kafkaTemplate = kafkaTemplate;
+        public BookingEventProducer(
+                KafkaTemplate<String, BookingStatusEvent> kafkaTemplate
+        ) {
+            this.kafkaTemplate = kafkaTemplate;
+        }
+
+        public void publishBookingStatus(BookingStatusEvent event) {
+
+            String topic = switch (event.getStatus()) {
+                case PENDING -> PENDING_TOPIC;
+                case CONFIRMED -> CONFIRMED_TOPIC;
+                case REJECTED -> REJECTED_TOPIC;
+            };
+
+            kafkaTemplate.send(
+                    topic,
+                    event.getBookingId().toString(),
+                    event
+            );
+        }
     }
-
-    public void publishBookingStatus(BookingStatusEvent event) {
-
-        String topic = switch (event.getStatus()) {
-            case PENDING -> PENDING_TOPIC;
-            case CONFIRMED -> CONFIRMED_TOPIC;
-            case REJECTED -> REJECTED_TOPIC;
-        };
-
-        kafkaTemplate.send(
-                topic,
-                event.getBookingId().toString(),
-                event
-        );
-    }
-}

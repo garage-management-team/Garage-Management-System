@@ -1,6 +1,7 @@
 package com.gms.customer_backend.booking.service;
 
 import com.gms.customer_backend.booking.kafka.event.BookingCreatedEvent;
+import com.gms.customer_backend.booking.kafka.event.BookingStatusEvent;
 import com.gms.customer_backend.booking.kafka.producer.BookingKafkaProducer;
 import com.gms.customer_backend.booking.dto.request.BookingCreateRequest;
 import com.gms.customer_backend.booking.dto.response.BookingResponse;
@@ -201,6 +202,79 @@ public class BookingService {
                                 "Selected booking slot is unavailable or invalid."
                         )
                 );
+    }
+
+
+    // ==========================================
+    // UPDATE BOOKING STATUS FROM GARAGE BACKEND
+    // ==========================================
+
+    @Transactional
+    public void updateBookingStatus(BookingStatusEvent event) {
+
+        // 1. Find booking using common booking ID
+        Booking booking = bookingRepository.findById(event.bookingId())
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "Booking not found: " + event.bookingId()
+                        )
+                );
+
+        // 2. Verify event belongs to the existing booking
+        if (!booking.getCustomer().getCustomerId()
+                .equals(event.customerId())) {
+            throw new IllegalArgumentException(
+                    "Customer ID does not match booking"
+            );
+        }
+
+        if (!booking.getVehicle().getVehicleId()
+                .equals(event.vehicleId())) {
+            throw new IllegalArgumentException(
+                    "Vehicle ID does not match booking"
+            );
+        }
+
+        if (!booking.getGarageSlotId().equals(event.slotId())) {
+            throw new IllegalArgumentException(
+                    "Slot ID does not match booking"
+            );
+        }
+
+        // 3. Map Garage Backend status to Customer Backend status
+        BookingStatus customerStatus = switch (
+                event.status().toUpperCase()
+                ) {
+            case "PENDING" -> BookingStatus.PENDING;
+
+            case "CONFIRMED" -> BookingStatus.ACCEPT;
+
+            case "REJECTED" -> BookingStatus.REJECT;
+
+            default -> throw new IllegalArgumentException(
+                    "Unknown booking status: " + event.status()
+            );
+        };
+
+        // 4. Update booking status
+        booking.setStatus(customerStatus);
+
+        // 5. Update rejection reason
+        if (customerStatus == BookingStatus.REJECT) {
+            booking.setRejectionReason(event.rejectionReason());
+        } else {
+            booking.setRejectionReason(null);
+        }
+
+        // 6. Save updated booking
+        bookingRepository.save(booking);
+
+        System.out.println(
+                "Booking status updated successfully. Booking ID: "
+                        + booking.getBookingId()
+                        + ", Status: "
+                        + booking.getStatus()
+        );
     }
 
 
