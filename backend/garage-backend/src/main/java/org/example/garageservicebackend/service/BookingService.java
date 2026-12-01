@@ -127,10 +127,13 @@ public class BookingService {
      * Retrieves all bookings.
      */
     @Transactional(readOnly = true)
-    public List<BookingResponseDTO> getAllBookings() {
+    public List<BookingResponseDTO> getAllBookings(BookingStatus status) {
 
-        return bookingRepository.findAll()
-                .stream()
+        List<Booking> bookings = (status == null)
+                ? bookingRepository.findAll()
+                : bookingRepository.findByBookingStatus(status);
+
+        return bookings.stream()
                 .map(bookingMapper::toResponseDTO)
                 .toList();
     }
