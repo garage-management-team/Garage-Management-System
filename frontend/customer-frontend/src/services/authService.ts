@@ -1,0 +1,25 @@
+import api from './api';
+
+import type {
+  CustomerRegistrationRequest,
+  CustomerLoginRequest,
+} from '../types/auth.types';
+
+export const registerCustomer = async (
+  data: CustomerRegistrationRequest
+) => {
+  const response = await api.post('/auth/register', data);
+  return response.data;
+};
+
+export const loginCustomer = async (
+  data: CustomerLoginRequest
+) => {
+  const response = await api.post('/auth/login', data);
+  return response.data;
+};
+
+export const logoutCustomer = async () => {
+  const response = await api.post('/auth/logout');
+  return response.data;
+};

@@ -84,5 +84,21 @@ public class BookingController {
                 )
         );
     }
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<BookingResponse>>> getMyBookings(
+            @AuthenticationPrincipal String customerId) {
+
+        List<BookingResponse> bookings =
+                bookingService.getMyBookings(UUID.fromString(customerId));
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        "Bookings retrieved successfully",
+                        bookings
+                )
+        );
+
+    }
 
 }

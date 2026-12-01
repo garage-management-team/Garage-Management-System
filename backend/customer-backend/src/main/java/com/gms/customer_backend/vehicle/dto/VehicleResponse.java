@@ -16,9 +16,9 @@ public class VehicleResponse {
     private String registrationNumber;
     private String brand;
     private String model;
-    private Integer year;
+    private Integer manufactureYear;
+    private String vehicleType;
     private String color;
-    private String VehicleType;
     private Instant createdAt;
     private Instant updatedAt;
 }
