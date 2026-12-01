@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GMS WebSocket Notification Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+</head>
+<body>
+    <h2>GMS Notification Test</h2>
+
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+
+    <h3>Connection Status</h3>
+    <div id="status">Disconnected</div>
+
+    <h3>Notifications</h3>
+    <div id="notifications"></div>
+
+    <script>
+        let client;
+
+        function connect() {
+            client = new StompJs.Client({
+                brokerURL: 'ws://localhost:8081/ws-notifications',
+
+                reconnectDelay: 0,
+
+                onConnect: function () {
+                    document.getElementById('status').innerText =
+                        'Connected successfully!';
+
+                    client.subscribe('/user/queue/notifications', function (message) {
+                        const notification = JSON.parse(message.body);
+
+                        const item = document.createElement('p');
+                        item.innerText =
+                            notification.title + ': ' + notification.message;
+
+                        document.getElementById('notifications').appendChild(item);
+                    });
+
+                    console.log('Subscribed to notifications');
+                },
+
+                onStompError: function (frame) {
+                    document.getElementById('status').innerText =
+                        'STOMP Error: ' + frame.headers['message'];
+                },
+
+                onWebSocketError: function () {
+                    document.getElementById('status').innerText =
+                        'WebSocket connection error';
+                }
+            });
+
+            client.activate();
+        }
+
+        function disconnect() {
+            if (client) {
+                client.deactivate();
+                document.getElementById('status').innerText = 'Disconnected';
+            }
+        }
+    </script>
+</body>
+</html>
