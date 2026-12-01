@@ -8,7 +8,6 @@ public record BookingCreatedEvent(
         UUID bookingId,
         UUID customerId,
         UUID vehicleId,
-        UUID serviceId,
         UUID slotId,
         String customerNote
 

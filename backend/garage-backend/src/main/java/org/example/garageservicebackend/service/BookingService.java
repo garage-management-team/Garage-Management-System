@@ -69,6 +69,7 @@ public class BookingService {
 
         booking.setBookingId(event.getBookingId());
         booking.setSlot(slot);
+        booking.setCustomerNote(event.getCustomerNote());
         booking.setCustomerId(event.getCustomerId());
         booking.setVehicleId(event.getVehicleId());
 

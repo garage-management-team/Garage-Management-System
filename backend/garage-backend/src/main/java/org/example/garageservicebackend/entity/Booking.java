@@ -31,6 +31,9 @@ public class Booking {
     @Column(name = "booking_status", nullable = false, length = 30)
     private BookingStatus bookingStatus;
 
+    @Column(name = "customer_note", columnDefinition = "TEXT")
+    private String customerNote;
+
     @Column(name = "rejection_reason", columnDefinition = "TEXT")
     private String rejectionReason;
 
