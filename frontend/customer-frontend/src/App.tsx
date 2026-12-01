@@ -6,6 +6,7 @@ import Dashboard from './pages/dashboard/Dashboard';
 import CustomerLayout from './layouts/CustomerLayout';
 import Vehicles from './pages/vehicles/Vehicles';
 import Services from './pages/services/Services';
+import Bookings from './pages/bookings/Bookings';
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/vehicles" element={<Vehicles />} />
           <Route path="services" element={<Services />} />
+          <Route path="bookings" element={<Bookings />} />
         </Route>
 
       </Routes>

@@ -1,4 +1,4 @@
-import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   DashboardOutlined,
   CarOutlined,
@@ -31,9 +31,9 @@ function CustomerLayout() {
       label: 'My Vehicles',
     },
     {
-      key: '/bookings',
-      icon: <CalendarOutlined />,
-      label: 'My Bookings',
+        key: '/bookings',
+        icon: <CalendarOutlined />,
+        label: <Link to="/bookings">My Bookings</Link>,
     },
     {
       key: '/services',

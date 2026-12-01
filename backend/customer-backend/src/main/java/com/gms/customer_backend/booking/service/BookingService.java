@@ -277,5 +277,17 @@ public class BookingService {
         );
     }
 
+    // Get all bookings belonging to a customer
+    @Transactional(readOnly = true)
+    public List<BookingResponse> getMyBookings(UUID customerId) {
+
+        List<Booking> bookings =
+                bookingRepository.findAllByCustomer_CustomerId(customerId);
+
+        return bookings.stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
 
 }

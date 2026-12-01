@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
 import {
     Card,
     Row,
@@ -23,6 +25,8 @@ import type { GarageService } from '../../types/service.types';
 const { Title, Text, Paragraph } = Typography;
 
 const Services = () => {
+
+    const navigate = useNavigate();
 
     const [services, setServices] = useState<GarageService[]>([]);
     const [loading, setLoading] = useState(true);
@@ -51,6 +55,11 @@ const Services = () => {
         fetchServices();
     }, []);
 
+    // Navigate to booking page with selected service
+    const handleBookService = (serviceId: string) => {
+        navigate(`/bookings?serviceId=${serviceId}`);
+    };
+
     return (
         <div style={{ padding: '24px' }}>
 
@@ -63,18 +72,27 @@ const Services = () => {
             </div>
 
             {loading ? (
+
                 <div style={{ textAlign: 'center', padding: '60px' }}>
                     <Spin size="large" />
                 </div>
+
             ) : services.length === 0 ? (
+
                 <Empty description="No services available" />
+
             ) : (
 
                 <Row gutter={[20, 20]}>
 
                     {services.map((service) => (
 
-                        <Col xs={24} sm={12} lg={8} key={service.serviceId}>
+                        <Col
+                            xs={24}
+                            sm={12}
+                            lg={8}
+                            key={service.serviceId}
+                        >
 
                             <Card
                                 hoverable
@@ -112,7 +130,8 @@ const Services = () => {
                                 <div style={{ marginBottom: '20px' }}>
 
                                     <Text strong>
-                                        <DollarOutlined /> Rs. {Number(service.price).toLocaleString('en-LK')}
+                                        <DollarOutlined /> Rs.{' '}
+                                        {Number(service.price).toLocaleString('en-LK')}
                                     </Text>
 
                                 </div>
@@ -120,9 +139,7 @@ const Services = () => {
                                 <Button
                                     type="primary"
                                     block
-                                    onClick={() => {
-                                        message.info('Booking functionality will be implemented next.');
-                                    }}
+                                    onClick={() => handleBookService(service.serviceId)}
                                 >
                                     Book Service
                                 </Button>
@@ -134,6 +151,7 @@ const Services = () => {
                     ))}
 
                 </Row>
+
             )}
 
         </div>
