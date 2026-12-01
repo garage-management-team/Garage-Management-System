@@ -4,6 +4,8 @@ import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Dashboard from './pages/dashboard/Dashboard';
 import CustomerLayout from './layouts/CustomerLayout';
+import Vehicles from './pages/vehicles/Vehicles';
+import Services from './pages/services/Services';
 
 function App() {
   return (
@@ -18,6 +20,8 @@ function App() {
 
         <Route element={<CustomerLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/vehicles" element={<Vehicles />} />
+          <Route path="services" element={<Services />} />
         </Route>
 
       </Routes>
