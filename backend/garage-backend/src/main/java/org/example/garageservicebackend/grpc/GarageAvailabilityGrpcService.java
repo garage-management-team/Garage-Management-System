@@ -35,7 +35,7 @@ public class GarageAvailabilityGrpcService
             UUID serviceTypeId = UUID.fromString(request.getServiceId());
             LocalDate slotDate = LocalDate.parse(request.getDate());
 
-            // 2. Get available slots using existing business logic
+            // 2. Retrieve available slots using existing business logic
             List<ServiceSlotResponse> availableSlots =
                     serviceSlotService.getAvailableServiceSlots(
                             serviceTypeId,
@@ -58,23 +58,37 @@ public class GarageAvailabilityGrpcService
 
         } catch (IllegalArgumentException exception) {
 
+            // Temporary debugging
+            exception.printStackTrace();
+
             responseObserver.onError(
                     Status.INVALID_ARGUMENT
                             .withDescription(exception.getMessage())
+                            .withCause(exception)
                             .asRuntimeException()
             );
+
         } catch (Exception exception) {
+
+            // Temporary debugging
+            exception.printStackTrace();
 
             responseObserver.onError(
                     Status.INTERNAL
-                            .withDescription("Unable to retrieve available service slots.")
+                            .withDescription(
+                                    "Unable to retrieve available service slots."
+                            )
+                            .withCause(exception)
                             .asRuntimeException()
             );
         }
     }
 
+    /**
+     * Converts the ServiceSlotResponse DTO into a gRPC AvailableSlot message.
+     */
     private AvailableSlot mapToGrpcSlot(ServiceSlotResponse slot) {
-//convert java dto into Protobuf
+
         return AvailableSlot.newBuilder()
                 .setSlotId(slot.getSlotId().toString())
                 .setServiceId(slot.getServiceTypeId().toString())
