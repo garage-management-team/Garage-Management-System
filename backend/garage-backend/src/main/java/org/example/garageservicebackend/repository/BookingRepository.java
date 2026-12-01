@@ -35,4 +35,10 @@ public interface BookingRepository
     Optional<ServiceSlot> findByIdWithLock(
             @Param("slotId") UUID slotId
     );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM Booking b WHERE b.bookingId = :bookingId")
+    Optional<Booking> findBookingByIdWithLock(
+            @Param("bookingId") UUID bookingId
+    );
 }

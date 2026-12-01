@@ -22,6 +22,9 @@ public class ServiceSlotResponse {
     private LocalTime startTime;
     private LocalTime endTime;
 
+    private UUID serviceGroupId;
+    private Integer serviceTypeVersion;
+
     private Integer vehicleCapacity;
 
     private Long bookedVehicles;

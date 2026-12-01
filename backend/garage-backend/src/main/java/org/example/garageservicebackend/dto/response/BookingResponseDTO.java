@@ -1,0 +1,18 @@
+package org.example.garageservicebackend.dto.response;
+
+import org.example.garageservicebackend.entity.Booking.BookingStatus;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
+public record BookingResponseDTO(
+        UUID bookingId,
+        UUID customerId,
+        UUID vehicleId,
+        BookingStatus bookingStatus,
+        String rejectionReason,
+        SlotDetailsDTO slot,
+        OffsetDateTime createdAt,
+        OffsetDateTime updatedAt
+) {
+}

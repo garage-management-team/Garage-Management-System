@@ -3,7 +3,7 @@ package org.example.garageservicebackend.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import jakarta.persistence.Column;
+
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -20,7 +20,13 @@ public class ServiceType {
     @Column(name = "service_type_id")
     private UUID serviceTypeId;
 
-    @Column(name = "service_name", nullable = false, unique = true, length = 100)
+    @Column(name = "service_group_id", nullable = false)
+    private UUID serviceGroupId;
+
+    @Column(name = "version", nullable = false)
+    private Integer version = 1;
+
+    @Column(name = "service_name", nullable = false, length = 100)
     private String serviceName;
 
     @Column(name = "description", columnDefinition = "TEXT")
@@ -32,6 +38,7 @@ public class ServiceType {
 
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
+
 
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
