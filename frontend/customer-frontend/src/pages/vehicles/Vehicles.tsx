@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import {
   Button,
   Card,
-  Col,
   Empty,
   Modal,
   Row,
+  Col,
   Form,
   Input,
   InputNumber,
@@ -37,6 +37,8 @@ import type {
   VehicleResponse,
   VehicleUpdateRequest,
 } from '../../types/vehicle.types';
+
+import './Vehicles.css';
 
 const { Title, Text } = Typography;
 
@@ -71,7 +73,7 @@ function Vehicles() {
 
     } catch (error: any) {
       message.error(
-        error.response?.data?.message ||    
+        error.response?.data?.message ||
         'Failed to load vehicles'
       );
     } finally {
@@ -220,82 +222,158 @@ function Vehicles() {
   // ==========================================
 
   return (
-    <div>
+    <div className="vehicles-page">
 
       {/* Page Header */}
 
-      <Row justify="space-between" align="middle">
+      <div className="vehicles-header">
 
-        <Col>
+        <div>
           <Title level={2}>My Vehicles</Title>
 
           <Text type="secondary">
             Manage the vehicles registered under your account.
           </Text>
-        </Col>
+        </div>
 
-        <Col>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={openAddModal}
-          >
-            Add Vehicle
-          </Button>
-        </Col>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={openAddModal}
+          className="add-vehicle-btn"
+        >
+          Add Vehicle
+        </Button>
 
-      </Row>
+      </div>
 
-      {/* Vehicle List */}
+      {/* Vehicle Cards */}
 
       <Spin spinning={loading}>
 
-        <Row gutter={[20, 20]} style={{ marginTop: 25 }}>
+        {vehicles.length === 0 && !loading ? (
 
-          {vehicles.length === 0 && !loading ? (
+          <div className="empty-vehicles">
 
-            <Col span={24}>
-              <Card>
+            <Empty description="No vehicles added yet">
 
-                <Empty description="No vehicles added yet">
+              <Button
+                type="primary"
+                onClick={openAddModal}
+              >
+                Add Your First Vehicle
+              </Button>
 
-                  <Button
-                    type="primary"
-                    onClick={openAddModal}
-                  >
-                    Add Your First Vehicle
-                  </Button>
+            </Empty>
 
-                </Empty>
+          </div>
 
-              </Card>
-            </Col>
+        ) : (
 
-          ) : (
+          <Row
+            gutter={[20, 20]}
+            className="vehicle-list"
+          >
 
-            vehicles.map((vehicle) => (
+            {vehicles.map((vehicle) => (
 
               <Col
                 xs={24}
                 sm={12}
                 lg={8}
+                xl={6}
                 key={vehicle.vehicleId}
               >
 
                 <Card
-                  actions={[
+                  className="vehicle-card"
+                  bordered={false}
+                >
 
-                    // Edit Button
+                  {/* Vehicle Icon */}
+
+                  <div className="vehicle-card-top">
+
+                    <div className="vehicle-icon-box">
+                      <CarOutlined />
+                    </div>
+
+                  </div>
+
+                  {/* Registration Number */}
+
+                  <div className="vehicle-registration">
+
+                    <Tag color="blue">
+                      {vehicle.registrationNumber}
+                    </Tag>
+
+                  </div>
+
+                  {/* Vehicle Information */}
+
+                  <div className="vehicle-main-info">
+
+                    <Title level={4}>
+                      {vehicle.brand} {vehicle.model}
+                    </Title>
+
+                    <Text type="secondary">
+                      {vehicle.vehicleType}
+                    </Text>
+
+                  </div>
+
+                  {/* Divider */}
+
+                  <div className="vehicle-divider" />
+
+                  {/* Year and Color */}
+
+                  <div className="vehicle-details-grid">
+
+                    <div>
+
+                      <Text className="vehicle-detail-label">
+                        MODEL YEAR
+                      </Text>
+
+                      <Text className="vehicle-detail-value">
+                        {vehicle.manufactureYear}
+                      </Text>
+
+                    </div>
+
+                    <div className="vehicle-color-info">
+
+                      <Text className="vehicle-detail-label">
+                        EXTERIOR COLOR
+                      </Text>
+
+                      <div className="vehicle-color-value">
+
+                        <span className="color-dot" />
+
+                        <Text className="vehicle-detail-value">
+                          {vehicle.color || 'Not specified'}
+                        </Text>
+
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                  {/* Edit and Delete Buttons */}
+
+                  <div className="vehicle-card-footer">
 
                     <Button
-                      type="text"
                       icon={<EditOutlined />}
                       onClick={() => openEditModal(vehicle)}
                     >
                       Edit
-                    </Button>,
-
-                    // Delete Button
+                    </Button>
 
                     <Popconfirm
                       title="Delete this vehicle?"
@@ -308,57 +386,24 @@ function Vehicles() {
                     >
 
                       <Button
-                        type="text"
                         danger
+                        type="text"
                         icon={<DeleteOutlined />}
-                      >
-                        Delete
-                      </Button>
+                      />
 
-                    </Popconfirm>,
+                    </Popconfirm>
 
-                  ]}
-                >
-
-                  <CarOutlined
-                    style={{
-                      fontSize: 35,
-                      color: '#155eef',
-                    }}
-                  />
-
-                  <Title level={4}>
-                    {vehicle.brand} {vehicle.model}
-                  </Title>
-
-                  <Tag color="blue">
-                    {vehicle.registrationNumber}
-                  </Tag>
-
-                  <p>
-                    <strong>Year:</strong>{' '}
-                    {vehicle.manufactureYear}
-                  </p>
-
-                  <p>
-                    <strong>Type:</strong>{' '}
-                    {vehicle.vehicleType}
-                  </p>
-
-                  <p>
-                    <strong>Color:</strong>{' '}
-                    {vehicle.color || 'Not specified'}
-                  </p>
+                  </div>
 
                 </Card>
 
               </Col>
 
-            ))
+            ))}
 
-          )}
+          </Row>
 
-        </Row>
+        )}
 
       </Spin>
 
@@ -405,9 +450,7 @@ function Vehicles() {
               ]}
             >
 
-              <Input
-                placeholder="Example: ABC-1234"
-              />
+              <Input placeholder="Example: ABC-1234" />
 
             </Form.Item>
 
@@ -426,9 +469,7 @@ function Vehicles() {
             ]}
           >
 
-            <Input
-              placeholder="Example: Toyota"
-            />
+            <Input placeholder="Example: Toyota" />
 
           </Form.Item>
 
@@ -445,9 +486,7 @@ function Vehicles() {
             ]}
           >
 
-            <Input
-              placeholder="Example: Aqua"
-            />
+            <Input placeholder="Example: Aqua" />
 
           </Form.Item>
 
@@ -523,9 +562,7 @@ function Vehicles() {
             name="color"
           >
 
-            <Input
-              placeholder="Example: White"
-            />
+            <Input placeholder="Example: White" />
 
           </Form.Item>
 
