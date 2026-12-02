@@ -7,6 +7,7 @@ import CustomerLayout from './layouts/CustomerLayout';
 import Vehicles from './pages/vehicles/Vehicles';
 import Services from './pages/services/Services';
 import Bookings from './pages/bookings/Bookings';
+import MyBookings from './pages/MyBookings/MyBookings';
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           <Route path="/vehicles" element={<Vehicles />} />
           <Route path="/services" element={<Services />} />
           <Route path="/bookings" element={<Bookings />} />
+          <Route path="/viewmybookings" element={<MyBookings />} />
         </Route>
 
       </Routes>
