@@ -13,6 +13,7 @@ import org.example.garageservicebackend.repository.BookingRepository;
 import org.example.garageservicebackend.repository.ServiceSlotRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.example.garageservicebackend.repository.BookingStaffAssignmentRepository;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -26,19 +27,22 @@ public class BookingService {
     private final BookingEventProducer bookingEventProducer;
     private final BookingMapper bookingMapper;
     private final BookingEventMapper bookingEventMapper;
+    private final BookingStaffAssignmentRepository assignmentRepository;
 
     public BookingService(
             BookingRepository bookingRepository,
             ServiceSlotRepository serviceSlotRepository,
             BookingEventProducer bookingEventProducer,
             BookingMapper bookingMapper,
-            BookingEventMapper bookingEventMapper
+            BookingEventMapper bookingEventMapper,
+            BookingStaffAssignmentRepository assignmentRepository
     ) {
         this.bookingRepository = bookingRepository;
         this.serviceSlotRepository = serviceSlotRepository;
         this.bookingEventProducer = bookingEventProducer;
         this.bookingMapper = bookingMapper;
         this.bookingEventMapper = bookingEventMapper;
+        this.assignmentRepository = assignmentRepository;
     }
 
     /**
@@ -168,6 +172,12 @@ public class BookingService {
         if (booking.getBookingStatus() != BookingStatus.PENDING) {
             throw new IllegalStateException(
                     "Only pending bookings can be confirmed"
+            );
+        }
+
+        if (!assignmentRepository.existsByBookingBookingId(bookingId)) {
+            throw new IllegalStateException(
+                    "Cannot confirm booking without assigning a staff member"
             );
         }
 

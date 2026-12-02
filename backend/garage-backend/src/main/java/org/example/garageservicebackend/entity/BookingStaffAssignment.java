@@ -11,23 +11,28 @@ import java.util.UUID;
 @Setter
 @Entity
 @Table(
-        name = "slot_staff_assignments",
+        name = "booking_staff_assignments",
         uniqueConstraints = {
                 @UniqueConstraint(
-                        columnNames = {"slot_id", "staff_id"}
+                        name = "uk_booking_staff_assignment_booking",
+                        columnNames = {"booking_id"}
                 )
         }
 )
-public class SlotStaffAssignment {
+public class BookingStaffAssignment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "assignment_id")
     private UUID assignmentId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "slot_id", nullable = false)
-    private ServiceSlot slot;
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+            name = "booking_id",
+            nullable = false,
+            unique = true
+    )
+    private Booking booking;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "staff_id", nullable = false)
