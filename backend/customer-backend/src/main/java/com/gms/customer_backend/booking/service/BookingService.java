@@ -128,18 +128,18 @@ public class BookingService {
         // 5. Save booking in Customer Database
         Booking savedBooking = bookingRepository.save(booking);
 
-        // 6. Create Kafka event
-                BookingCreatedEvent event = new BookingCreatedEvent(
-                        savedBooking.getBookingId(),
-                        savedBooking.getCustomer().getCustomerId(),
-                        savedBooking.getVehicle().getVehicleId(),
-                        savedBooking.getServiceId(),
-                        savedBooking.getGarageSlotId(),
-                        savedBooking.getCustomerNote()
-                );
 
-        // 7. Publish booking request to Kafka
-                bookingKafkaProducer.sendBookingRequest(event);
+        // 6. Create Kafka event
+        BookingCreatedEvent event = new BookingCreatedEvent(
+                savedBooking.getBookingId(),
+                savedBooking.getCustomer().getCustomerId(),
+                savedBooking.getVehicle().getVehicleId(),
+                savedBooking.getGarageSlotId(),
+                savedBooking.getCustomerNote()
+        );
+
+// 7. Publish booking request to Kafka
+        bookingKafkaProducer.sendBookingRequest(event);
 
         // 8. Return response
                 return mapToResponse(savedBooking);

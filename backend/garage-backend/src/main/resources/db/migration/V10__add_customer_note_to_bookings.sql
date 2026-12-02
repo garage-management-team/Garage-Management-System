@@ -1,0 +1,2 @@
+ALTER TABLE bookings
+    ADD COLUMN customer_note TEXT;

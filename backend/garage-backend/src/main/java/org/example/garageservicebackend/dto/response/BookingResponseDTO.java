@@ -10,6 +10,7 @@ public record BookingResponseDTO(
         UUID customerId,
         UUID vehicleId,
         BookingStatus bookingStatus,
+        String customerNote,
         String rejectionReason,
         SlotDetailsDTO slot,
         OffsetDateTime createdAt,

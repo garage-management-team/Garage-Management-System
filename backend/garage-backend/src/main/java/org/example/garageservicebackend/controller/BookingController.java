@@ -5,6 +5,7 @@ import org.example.garageservicebackend.dto.response.BookingResponseDTO;
 import org.example.garageservicebackend.service.BookingService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.example.garageservicebackend.entity.Booking;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,10 +20,14 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
-    // Get all bookings
+    // Get all bookings or filter by status
     @GetMapping
-    public ResponseEntity<List<BookingResponseDTO>> getAllBookings() {
-        return ResponseEntity.ok(bookingService.getAllBookings());
+    public ResponseEntity<List<BookingResponseDTO>> getAllBookings(
+            @RequestParam(required = false) Booking.BookingStatus status
+    ) {
+        return ResponseEntity.ok(
+                bookingService.getAllBookings(status)
+        );
     }
 
     // Get booking by ID

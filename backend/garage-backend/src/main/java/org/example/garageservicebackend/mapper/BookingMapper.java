@@ -30,6 +30,7 @@ public class BookingMapper {
                 booking.getCustomerId(),
                 booking.getVehicleId(),
                 booking.getBookingStatus(),
+                booking.getCustomerNote(),
                 booking.getRejectionReason(),
                 slotDetails,
                 booking.getCreatedAt(),

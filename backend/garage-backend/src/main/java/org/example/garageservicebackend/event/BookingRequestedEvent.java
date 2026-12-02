@@ -17,4 +17,5 @@ public class BookingRequestedEvent {
     private UUID customerId;
     private UUID vehicleId;
     private UUID slotId;
+    private String customerNote;
 }

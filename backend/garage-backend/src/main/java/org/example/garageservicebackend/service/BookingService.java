@@ -13,6 +13,7 @@ import org.example.garageservicebackend.repository.BookingRepository;
 import org.example.garageservicebackend.repository.ServiceSlotRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.example.garageservicebackend.repository.BookingStaffAssignmentRepository;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -26,19 +27,22 @@ public class BookingService {
     private final BookingEventProducer bookingEventProducer;
     private final BookingMapper bookingMapper;
     private final BookingEventMapper bookingEventMapper;
+    private final BookingStaffAssignmentRepository assignmentRepository;
 
     public BookingService(
             BookingRepository bookingRepository,
             ServiceSlotRepository serviceSlotRepository,
             BookingEventProducer bookingEventProducer,
             BookingMapper bookingMapper,
-            BookingEventMapper bookingEventMapper
+            BookingEventMapper bookingEventMapper,
+            BookingStaffAssignmentRepository assignmentRepository
     ) {
         this.bookingRepository = bookingRepository;
         this.serviceSlotRepository = serviceSlotRepository;
         this.bookingEventProducer = bookingEventProducer;
         this.bookingMapper = bookingMapper;
         this.bookingEventMapper = bookingEventMapper;
+        this.assignmentRepository = assignmentRepository;
     }
 
     /**
@@ -69,6 +73,7 @@ public class BookingService {
 
         booking.setBookingId(event.getBookingId());
         booking.setSlot(slot);
+        booking.setCustomerNote(event.getCustomerNote());
         booking.setCustomerId(event.getCustomerId());
         booking.setVehicleId(event.getVehicleId());
 
@@ -126,10 +131,13 @@ public class BookingService {
      * Retrieves all bookings.
      */
     @Transactional(readOnly = true)
-    public List<BookingResponseDTO> getAllBookings() {
+    public List<BookingResponseDTO> getAllBookings(BookingStatus status) {
 
-        return bookingRepository.findAll()
-                .stream()
+        List<Booking> bookings = (status == null)
+                ? bookingRepository.findAll()
+                : bookingRepository.findByBookingStatus(status);
+
+        return bookings.stream()
                 .map(bookingMapper::toResponseDTO)
                 .toList();
     }
@@ -164,6 +172,12 @@ public class BookingService {
         if (booking.getBookingStatus() != BookingStatus.PENDING) {
             throw new IllegalStateException(
                     "Only pending bookings can be confirmed"
+            );
+        }
+
+        if (!assignmentRepository.existsByBookingBookingId(bookingId)) {
+            throw new IllegalStateException(
+                    "Cannot confirm booking without assigning a staff member"
             );
         }
 
