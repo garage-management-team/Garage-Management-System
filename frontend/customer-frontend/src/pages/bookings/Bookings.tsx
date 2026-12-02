@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -6,9 +7,8 @@ import {
     Row,
     Col,
     Typography,
-    Select,
-    DatePicker,
     Button,
+    DatePicker,
     Input,
     Spin,
     Empty,
@@ -22,6 +22,10 @@ import {
     ToolOutlined,
     CalendarOutlined,
     ClockCircleOutlined,
+    CheckCircleFilled,
+    ArrowLeftOutlined,
+    ArrowRightOutlined,
+    DollarOutlined,
 } from '@ant-design/icons';
 
 import dayjs, { type Dayjs } from 'dayjs';
@@ -45,9 +49,16 @@ import type {
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
+const steps = [
+    'Select Vehicle',
+    'Select Service',
+    'Select Date',
+    'Choose Slot & Book',
+];
+
 const Bookings = () => {
 
-    // Read selected service ID from URL
+    // Read service ID from URL
     const [searchParams] = useSearchParams();
     const selectedServiceId = searchParams.get('serviceId');
 
@@ -56,7 +67,7 @@ const Bookings = () => {
     const [services, setServices] = useState<GarageService[]>([]);
     const [slots, setSlots] = useState<AvailableSlotResponse[]>([]);
 
-    // Form states
+    // Existing booking form states
     const [vehicleId, setVehicleId] = useState<string>();
     const [serviceId, setServiceId] = useState<string>();
     const [bookingDate, setBookingDate] = useState<Dayjs | null>(null);
@@ -64,23 +75,31 @@ const Bookings = () => {
         useState<AvailableSlotResponse | null>(null);
     const [customerNote, setCustomerNote] = useState('');
 
+    // Wizard state
+    const [currentStep, setCurrentStep] = useState(1);
+
     // Loading states
     const [loading, setLoading] = useState(true);
     const [searchingSlots, setSearchingSlots] = useState(false);
     const [submitting, setSubmitting] = useState(false);
 
-    // Load vehicles and services
+    // ==========================================
+    // LOAD VEHICLES AND SERVICES
+    // ==========================================
+
     useEffect(() => {
 
         const loadData = async () => {
 
             try {
+
                 setLoading(true);
 
-                const [vehicleResponse, serviceResponse] = await Promise.all([
-                    getMyVehicles(),
-                    getActiveServices(),
-                ]);
+                const [vehicleResponse, serviceResponse] =
+                    await Promise.all([
+                        getMyVehicles(),
+                        getActiveServices(),
+                    ]);
 
                 const vehicleData = vehicleResponse.data || [];
                 const serviceData = serviceResponse.data || [];
@@ -88,7 +107,7 @@ const Bookings = () => {
                 setVehicles(vehicleData);
                 setServices(serviceData);
 
-                // Automatically select service passed from Services page
+                // Automatically select service from Services page
                 if (selectedServiceId) {
 
                     const serviceExists = serviceData.some(
@@ -100,18 +119,19 @@ const Bookings = () => {
                         setServiceId(selectedServiceId);
                     } else {
                         message.warning('Selected service is not available');
-                        setServiceId(undefined);
                     }
 
-                } else {
-                    setServiceId(undefined);
                 }
 
             } catch (error) {
-                console.error('Error loading booking information:', error);
+
+                console.error('Loading error:', error);
                 message.error('Failed to load booking information');
+
             } finally {
+
                 setLoading(false);
+
             }
 
         };
@@ -120,17 +140,41 @@ const Bookings = () => {
 
     }, [selectedServiceId]);
 
-    // Search available time slots
-    const handleSearchSlots = async () => {
+    // ==========================================
+    // STEP 1 - SELECT VEHICLE
+    // ==========================================
+
+    const handleVehicleSelect = (id: string) => {
+
+        setVehicleId(id);
+
+    };
+
+    // ==========================================
+    // STEP 2 - SELECT SERVICE
+    // ==========================================
+
+    const handleServiceSelect = (id: string) => {
+
+        setServiceId(id);
+
+    };
+
+    // ==========================================
+    // STEP 4 - FETCH AVAILABLE SLOTS
+    // ==========================================
+
+    const fetchAvailableSlots = async (): Promise<boolean> => {
 
         if (!vehicleId || !serviceId || !bookingDate) {
-            message.warning('Please select vehicle, service and booking date');
-            return;
+            message.warning('Please complete all booking details');
+            return false;
         }
 
         try {
 
             setSearchingSlots(true);
+
             setSlots([]);
             setSelectedSlot(null);
 
@@ -140,31 +184,120 @@ const Bookings = () => {
                 date: bookingDate.format('YYYY-MM-DD'),
             });
 
-            const availableSlots = response.data || [];
+            setSlots(response.data || []);
 
-            setSlots(availableSlots);
-
-            if (availableSlots.length === 0) {
-                message.info('No available slots for this date');
-            }
+            return true;
 
         } catch (error) {
 
-            console.error('Error retrieving available slots:', error);
+            console.error('Available slots error:', error);
+
             message.error('Failed to retrieve available slots');
 
+            return false;
+
         } finally {
+
             setSearchingSlots(false);
+
         }
 
     };
 
-    // Create booking
+    // ==========================================
+    // NEXT STEP
+    // ==========================================
+
+    const handleNext = async () => {
+
+        // Step 1 validation
+        if (currentStep === 1) {
+
+            if (!vehicleId) {
+                message.warning('Please select your vehicle');
+                return;
+            }
+
+            setCurrentStep(2);
+            return;
+
+        }
+
+        // Step 2 validation
+        if (currentStep === 2) {
+
+            if (!serviceId) {
+                message.warning('Please select a garage service');
+                return;
+            }
+
+            setCurrentStep(3);
+            return;
+
+        }
+
+        // Step 3 validation
+        if (currentStep === 3) {
+
+            if (!bookingDate) {
+                message.warning('Please select a booking date');
+                return;
+            }
+
+            const success = await fetchAvailableSlots();
+
+            if (success) {
+                setCurrentStep(4);
+            }
+
+        }
+
+    };
+
+    // ==========================================
+    // PREVIOUS STEP
+    // ==========================================
+
+    const handleBack = () => {
+
+        if (currentStep > 1) {
+            setCurrentStep(currentStep - 1);
+        }
+
+    };
+
+    // ==========================================
+    // CANCEL BOOKING
+    // ==========================================
+
+    const handleCancel = () => {
+
+        setCurrentStep(1);
+
+        setVehicleId(undefined);
+        setServiceId(undefined);
+        setBookingDate(null);
+        setSelectedSlot(null);
+        setCustomerNote('');
+
+        setSlots([]);
+
+        message.info('Booking process cancelled');
+
+    };
+
+    // ==========================================
+    // CREATE BOOKING
+    // ==========================================
+
     const handleCreateBooking = async () => {
 
         if (!vehicleId || !serviceId || !bookingDate || !selectedSlot) {
-            message.warning('Please complete all required selections');
+
+            message.warning('Please complete all booking details');
+
             return;
+
         }
 
         const payload: BookingCreateRequest = {
@@ -192,11 +325,15 @@ const Bookings = () => {
 
                 message.success('Booking request submitted successfully!');
 
-                // Reset booking form
+                // Reset form
+                setCurrentStep(1);
+
                 setVehicleId(undefined);
+                setServiceId(undefined);
                 setBookingDate(null);
                 setSelectedSlot(null);
                 setCustomerNote('');
+
                 setSlots([]);
 
             } else {
@@ -205,10 +342,14 @@ const Bookings = () => {
 
             }
 
-        } catch (error) {
+        } catch (error: any) {
 
-            console.error('Error creating booking:', error);
-            message.error('Unable to create booking. Please try again.');
+            console.error('Booking creation error:', error);
+
+            message.error(
+                error.response?.data?.message ||
+                'Unable to create booking'
+            );
 
         } finally {
 
@@ -218,13 +359,16 @@ const Bookings = () => {
 
     };
 
-    // Initial loading
+    // ==========================================
+    // LOADING SCREEN
+    // ==========================================
+
     if (loading) {
 
         return (
-            <div style={{ textAlign: 'center', padding: '80px' }}>
+            <div style={{ textAlign: 'center', padding: '100px' }}>
                 <Spin size="large" />
-                <div style={{ marginTop: '16px' }}>
+                <div style={{ marginTop: 16 }}>
                     Loading booking information...
                 </div>
             </div>
@@ -232,229 +376,924 @@ const Bookings = () => {
 
     }
 
+    // ==========================================
+    // SELECTED DATA
+    // ==========================================
+
+    const selectedVehicle = vehicles.find(
+        (vehicle) => vehicle.vehicleId === vehicleId
+    );
+
+    const selectedService = services.find(
+        (service) => service.serviceId === serviceId
+    );
+
+    // ==========================================
+    // PROGRESS TRACKER
+    // ==========================================
+
+    const renderProgress = () => (
+
+        <div
+            style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                width: '100%',
+                margin: '35px 0 45px',
+            }}
+        >
+
+            {steps.map((step, index) => {
+
+                const stepNumber = index + 1;
+                const completed = stepNumber < currentStep;
+                const active = stepNumber === currentStep;
+
+                return (
+
+                    <div
+                        key={step}
+                        style={{
+                            flex: 1,
+                            position: 'relative',
+                            textAlign: 'center',
+                        }}
+                    >
+
+                        {/* Connecting line */}
+
+                        {index !== steps.length - 1 && (
+
+                            <div
+                                style={{
+                                    position: 'absolute',
+                                    height: 3,
+                                    background:
+                                        stepNumber < currentStep
+                                            ? '#155eef'
+                                            : '#d9e0eb',
+                                    top: 31,
+                                    left: '50%',
+                                    width: '100%',
+                                    zIndex: 0,
+                                }}
+                            />
+
+                        )}
+
+                        {/* Step circle */}
+
+                        <div
+                            style={{
+                                width: 64,
+                                height: 64,
+                                borderRadius: '50%',
+                                margin: '0 auto',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                position: 'relative',
+                                zIndex: 1,
+
+                                background:
+                                    active || completed
+                                        ? '#155eef'
+                                        : '#ffffff',
+
+                                color:
+                                    active || completed
+                                        ? '#ffffff'
+                                        : '#475467',
+
+                                border:
+                                    active || completed
+                                        ? '2px solid #155eef'
+                                        : '2px solid #98a2b3',
+
+                                fontSize: 24,
+                                fontWeight: 700,
+                            }}
+                        >
+
+                            {completed ? (
+                                <CheckCircleFilled />
+                            ) : (
+                                stepNumber
+                            )}
+
+                        </div>
+
+                        {/* Step label */}
+
+                        <div
+                            style={{
+                                marginTop: 12,
+                                fontWeight: active ? 700 : 500,
+                                color: active ? '#155eef' : '#344054',
+                                fontSize: 14,
+                            }}
+                        >
+                            {step}
+                        </div>
+
+                    </div>
+
+                );
+
+            })}
+
+        </div>
+
+    );
+
+    // ==========================================
+    // MAIN UI
+    // ==========================================
+
     return (
 
-        <div style={{ padding: '24px' }}>
+        <div style={{ padding: 24 }}>
 
-            <div style={{ marginBottom: '24px' }}>
+            {/* Page Header */}
 
-                <Title level={2}>Book a Service</Title>
+            <div>
+
+                <Title level={2}>
+                    <CalendarOutlined
+                        style={{
+                            color: '#155eef',
+                            marginRight: 12,
+                        }}
+                    />
+
+                    Book a Service
+                </Title>
 
                 <Text type="secondary">
-                    Select your vehicle, service and preferred booking time.
+                    Schedule a garage service for your vehicle in a few simple steps.
                 </Text>
 
             </div>
 
-            {/* Booking Information */}
+            {/* Progress Tracker */}
 
-            <Card style={{ borderRadius: '12px' }}>
+            {renderProgress()}
 
-                {/* Vehicle Selection */}
+            {/* Main Booking Card */}
 
-                <Title level={4}>
-                    <CarOutlined /> Select Your Vehicle
-                </Title>
+            <Card
+                style={{
+                    borderRadius: 14,
+                    boxShadow: '0 4px 15px rgba(16,24,40,0.06)',
+                    minHeight: 450,
+                }}
+                styles={{
+                    body: {
+                        padding: 24,
+                    },
+                }}
+            >
 
-                <Select
-                    placeholder="Select your vehicle"
-                    style={{ width: '100%' }}
-                    size="large"
-                    value={vehicleId}
-                    onChange={(value) => {
-                        setVehicleId(value);
-                        setSlots([]);
-                        setSelectedSlot(null);
-                    }}
-                    options={vehicles.map((vehicle) => ({
-                        value: vehicle.vehicleId,
-                        label: `${vehicle.registrationNumber} - ${vehicle.brand} ${vehicle.model}`,
-                    }))}
-                />
+                {/* ================================= */}
+                {/* STEP 1 - VEHICLE SELECTION */}
+                {/* ================================= */}
 
-                {vehicles.length === 0 && (
-                    <Text type="danger">
-                        You have not registered any vehicles. Please add a vehicle first.
-                    </Text>
+                {currentStep === 1 && (
+
+                    <>
+
+                        <div
+                            style={{
+                                background: '#eaf2ff',
+                                padding: 20,
+                                borderRadius: 10,
+                                marginBottom: 25,
+                            }}
+                        >
+
+                            <Title level={3} style={{ color: '#155eef', margin: 0 }}>
+                                Step 1: Select Your Vehicle
+                            </Title>
+
+                            <Text>
+                                Choose the vehicle you want to book a service for.
+                            </Text>
+
+                        </div>
+
+                        {vehicles.length === 0 ? (
+
+                            <Empty
+                                description="You have not registered any vehicles"
+                            />
+
+                        ) : (
+
+                            <Row gutter={[20, 20]}>
+
+                                {vehicles.map((vehicle) => {
+
+                                    const isSelected =
+                                        vehicleId === vehicle.vehicleId;
+
+                                    return (
+
+                                        <Col
+                                            xs={24}
+                                            sm={12}
+                                            lg={8}
+                                            key={vehicle.vehicleId}
+                                        >
+
+                                            <Card
+                                                hoverable
+                                                onClick={() =>
+                                                    handleVehicleSelect(vehicle.vehicleId)
+                                                }
+                                                style={{
+                                                    height: '100%',
+                                                    textAlign: 'center',
+                                                    borderRadius: 12,
+
+                                                    border: isSelected
+                                                        ? '2px solid #155eef'
+                                                        : '1px solid #d9e0eb',
+
+                                                    background: isSelected
+                                                        ? '#f0f6ff'
+                                                        : '#ffffff',
+                                                }}
+                                            >
+
+                                                <div
+                                                    style={{
+                                                        fontSize: 55,
+                                                        color: '#155eef',
+                                                        marginBottom: 10,
+                                                    }}
+                                                >
+                                                    <CarOutlined />
+                                                </div>
+
+                                                {isSelected && (
+
+                                                    <Tag color="blue">
+                                                        <CheckCircleFilled /> Selected
+                                                    </Tag>
+
+                                                )}
+
+                                                <Title level={4}>
+                                                    {vehicle.brand} {vehicle.model}
+                                                </Title>
+
+                                                <Text type="secondary">
+                                                    {vehicle.registrationNumber}
+                                                </Text>
+
+                                                <div style={{ marginTop: 10 }}>
+                                                    <Text>
+                                                        Year: {vehicle.manufactureYear}
+                                                    </Text>
+                                                </div>
+
+                                                {vehicle.color && (
+                                                    <div>
+                                                        <Text type="secondary">
+                                                            Color: {vehicle.color}
+                                                        </Text>
+                                                    </div>
+                                                )}
+
+                                            </Card>
+
+                                        </Col>
+
+                                    );
+
+                                })}
+
+                            </Row>
+
+                        )}
+
+                    </>
+
                 )}
 
-                <Divider />
+                {/* ================================= */}
+                {/* STEP 2 - SERVICE SELECTION */}
+                {/* ================================= */}
 
-                {/* Service Selection */}
+                {currentStep === 2 && (
 
-                <Title level={4}>
-                    <ToolOutlined /> Select Garage Service
-                </Title>
+                    <>
 
-                <Select
-                    placeholder="Select garage service"
-                    style={{ width: '100%' }}
-                    size="large"
-                    value={serviceId}
-                    onChange={(value) => {
-                        setServiceId(value);
-                        setSlots([]);
-                        setSelectedSlot(null);
-                    }}
-                    options={services.map((service) => ({
-                        value: service.serviceId,
-                        label: `${service.serviceName} - Rs. ${Number(service.price).toLocaleString('en-LK')}`,
-                    }))}
-                />
+                        <div
+                            style={{
+                                background: '#eaf2ff',
+                                padding: 20,
+                                borderRadius: 10,
+                                marginBottom: 25,
+                            }}
+                        >
 
-                <Divider />
+                            <Title level={3} style={{ color: '#155eef', margin: 0 }}>
+                                Step 2: Select Service
+                            </Title>
 
-                {/* Booking Date */}
+                            <Text>
+                                Choose the service you want for your vehicle.
+                            </Text>
 
-                <Title level={4}>
-                    <CalendarOutlined /> Select Booking Date
-                </Title>
+                        </div>
 
-                <DatePicker
-                    size="large"
-                    style={{ width: '100%' }}
-                    value={bookingDate}
-                    format="YYYY-MM-DD"
-                    disabledDate={(current) =>
-                        current &&
-                        current.startOf('day').isBefore(dayjs().startOf('day'))
-                    }
-                    onChange={(date) => {
-                        setBookingDate(date);
-                        setSlots([]);
-                        setSelectedSlot(null);
-                    }}
-                />
+                        {services.length === 0 ? (
 
-                {/* Search Available Slots */}
+                            <Empty description="No garage services available" />
 
-                <Button
-                    type="primary"
-                    size="large"
-                    block
-                    style={{ marginTop: '20px' }}
-                    loading={searchingSlots}
-                    disabled={
-                        !vehicleId ||
-                        !serviceId ||
-                        !bookingDate ||
-                        vehicles.length === 0
-                    }
-                    onClick={handleSearchSlots}
-                >
-                    Check Available Time Slots
-                </Button>
+                        ) : (
 
-            </Card>
+                            <Row gutter={[20, 20]}>
 
-            {/* Available Slots */}
+                                {services.map((service) => {
 
-            {slots.length > 0 && (
+                                    const isSelected =
+                                        serviceId === service.serviceId;
 
-                <Card
-                    style={{
-                        marginTop: '24px',
-                        borderRadius: '12px',
-                    }}
-                >
+                                    return (
 
-                    <Title level={4}>
-                        <ClockCircleOutlined /> Available Time Slots
-                    </Title>
+                                        <Col
+                                            xs={24}
+                                            sm={12}
+                                            lg={8}
+                                            key={service.serviceId}
+                                        >
 
-                    <Row gutter={[16, 16]}>
+                                            <Card
+                                                hoverable
+                                                onClick={() =>
+                                                    handleServiceSelect(service.serviceId)
+                                                }
+                                                style={{
+                                                    height: '100%',
+                                                    borderRadius: 12,
 
-                        {slots.map((slot) => (
+                                                    border: isSelected
+                                                        ? '2px solid #155eef'
+                                                        : '1px solid #d9e0eb',
 
-                            <Col
-                                xs={24}
-                                sm={12}
-                                md={8}
-                                key={slot.slotId}
-                            >
+                                                    background: isSelected
+                                                        ? '#f0f6ff'
+                                                        : '#ffffff',
+                                                }}
+                                            >
 
-                                <Card
-                                    hoverable
-                                    onClick={() => setSelectedSlot(slot)}
+                                                <div
+                                                    style={{
+                                                        display: 'flex',
+                                                        justifyContent: 'space-between',
+                                                        alignItems: 'center',
+                                                    }}
+                                                >
+
+                                                    <ToolOutlined
+                                                        style={{
+                                                            fontSize: 30,
+                                                            color: '#155eef',
+                                                        }}
+                                                    />
+
+                                                    {isSelected && (
+                                                        <CheckCircleFilled
+                                                            style={{
+                                                                fontSize: 22,
+                                                                color: '#155eef',
+                                                            }}
+                                                        />
+                                                    )}
+
+                                                </div>
+
+                                                <Title level={4}>
+                                                    {service.serviceName}
+                                                </Title>
+
+                                                <Text type="secondary">
+                                                    {service.description || 'No description available'}
+                                                </Text>
+
+                                                <Divider />
+
+                                                <Row justify="space-between">
+
+                                                    <Col>
+                                                        <Text>
+                                                            <ClockCircleOutlined />{' '}
+                                                            {service.estimatedDurationMinutes} mins
+                                                        </Text>
+                                                    </Col>
+
+                                                    <Col>
+                                                        <Text
+                                                            strong
+                                                            style={{
+                                                                color: '#155eef',
+                                                                fontSize: 16,
+                                                            }}
+                                                        >
+                                                            <DollarOutlined />{' '}
+                                                            Rs. {Number(service.price).toLocaleString('en-LK')}
+                                                        </Text>
+                                                    </Col>
+
+                                                </Row>
+
+                                            </Card>
+
+                                        </Col>
+
+                                    );
+
+                                })}
+
+                            </Row>
+
+                        )}
+
+                    </>
+
+                )}
+
+                {/* ================================= */}
+                {/* STEP 3 - DATE SELECTION */}
+                {/* ================================= */}
+
+                {currentStep === 3 && (
+
+                    <>
+
+                        <div
+                            style={{
+                                background: '#eaf2ff',
+                                padding: 20,
+                                borderRadius: 10,
+                                marginBottom: 25,
+                            }}
+                        >
+
+                            <Title level={3} style={{ color: '#155eef', margin: 0 }}>
+                                Step 3: Select Booking Date
+                            </Title>
+
+                            <Text>
+                                Choose your preferred date for the garage service.
+                            </Text>
+
+                        </div>
+
+                        <Row gutter={[30, 30]}>
+
+                            <Col xs={24} md={14}>
+
+                                <div
                                     style={{
-                                        border:
-                                            selectedSlot?.slotId === slot.slotId
-                                                ? '2px solid #1677ff'
-                                                : '1px solid #d9d9d9',
-
-                                        borderRadius: '10px',
+                                        textAlign: 'center',
+                                        padding: 30,
+                                        border: '1px solid #e4e7ec',
+                                        borderRadius: 12,
                                     }}
                                 >
 
-                                    <Title level={5}>
-                                        {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
+                                    <CalendarOutlined
+                                        style={{
+                                            fontSize: 45,
+                                            color: '#155eef',
+                                            marginBottom: 15,
+                                        }}
+                                    />
+
+                                    <Title level={4}>
+                                        Choose Your Date
                                     </Title>
 
-                                    <Tag color="success">
-                                        {slot.availableCapacity} spaces available
-                                    </Tag>
+                                    <DatePicker
+                                        size="large"
+                                        style={{ width: '100%' }}
+                                        value={bookingDate}
+                                        format="DD MMMM YYYY"
+                                        placeholder="Select booking date"
+                                        disabledDate={(current) =>
+                                            current &&
+                                            current.startOf('day').isBefore(
+                                                dayjs().startOf('day')
+                                            )
+                                        }
+                                        onChange={(date) => {
 
-                                    {selectedSlot?.slotId === slot.slotId && (
-                                        <Tag color="blue">
-                                            Selected
-                                        </Tag>
-                                    )}
+                                            setBookingDate(date);
+
+                                            setSlots([]);
+                                            setSelectedSlot(null);
+
+                                        }}
+                                    />
+
+                                </div>
+
+                            </Col>
+
+                            <Col xs={24} md={10}>
+
+                                <Card
+                                    style={{
+                                        background: '#f0f6ff',
+                                        borderRadius: 12,
+                                    }}
+                                >
+
+                                    <Title level={4}>
+                                        Booking Summary
+                                    </Title>
+
+                                    <Divider />
+
+                                    <Text type="secondary">
+                                        Selected Vehicle
+                                    </Text>
+
+                                    <Title level={5}>
+                                        {selectedVehicle
+                                            ? `${selectedVehicle.brand} ${selectedVehicle.model}`
+                                            : 'Not selected'}
+                                    </Title>
+
+                                    <Text type="secondary">
+                                        Selected Service
+                                    </Text>
+
+                                    <Title level={5}>
+                                        {selectedService?.serviceName || 'Not selected'}
+                                    </Title>
+
+                                    <Text type="secondary">
+                                        Booking Date
+                                    </Text>
+
+                                    <Title level={5} style={{ color: '#155eef' }}>
+                                        {bookingDate
+                                            ? bookingDate.format('DD MMMM YYYY')
+                                            : 'Please select a date'}
+                                    </Title>
 
                                 </Card>
 
                             </Col>
 
-                        ))}
+                        </Row>
 
-                    </Row>
-
-                    <Divider />
-
-                    {/* Customer Note */}
-
-                    <Title level={4}>
-                        Additional Information
-                    </Title>
-
-                    <TextArea
-                        rows={4}
-                        maxLength={1000}
-                        showCount
-                        placeholder="Enter any additional information about your vehicle..."
-                        value={customerNote}
-                        onChange={(event) => setCustomerNote(event.target.value)}
-                    />
-
-                    {/* Confirm Booking */}
-
-                    <Button
-                        type="primary"
-                        size="large"
-                        block
-                        style={{ marginTop: '20px' }}
-                        disabled={!selectedSlot}
-                        loading={submitting}
-                        onClick={handleCreateBooking}
-                    >
-                        Confirm Booking
-                    </Button>
-
-                </Card>
-
-            )}
-
-            {/* Empty Slots */}
-
-            {!searchingSlots &&
-                !loading &&
-                bookingDate &&
-                slots.length === 0 && (
-
-                    <div style={{ marginTop: '24px' }}>
-                        <Empty description="No available time slots found. Check another date." />
-                    </div>
+                    </>
 
                 )}
+
+                {/* ================================= */}
+                {/* STEP 4 - SLOT SELECTION */}
+                {/* ================================= */}
+
+                {currentStep === 4 && (
+
+                    <>
+
+                        <div
+                            style={{
+                                background: '#eaf2ff',
+                                padding: 20,
+                                borderRadius: 10,
+                                marginBottom: 25,
+                            }}
+                        >
+
+                            <Title level={3} style={{ color: '#155eef', margin: 0 }}>
+                                Step 4: Choose Slot & Book
+                            </Title>
+
+                            <Text>
+                                Select an available time slot and confirm your booking.
+                            </Text>
+
+                        </div>
+
+                        <Row gutter={[25, 25]}>
+
+                            <Col xs={24} lg={15}>
+
+                                <Title level={4}>
+                                    <ClockCircleOutlined /> Available Time Slots
+                                </Title>
+
+                                <div style={{ marginBottom: 20 }}>
+
+                                    <Tag color="blue">
+                                        <CalendarOutlined />{' '}
+                                        {bookingDate?.format('DD MMM YYYY')}
+                                    </Tag>
+
+                                </div>
+
+                                {searchingSlots ? (
+
+                                    <div style={{ textAlign: 'center', padding: 50 }}>
+                                        <Spin size="large" />
+                                        <div style={{ marginTop: 15 }}>
+                                            Checking available slots...
+                                        </div>
+                                    </div>
+
+                                ) : slots.length === 0 ? (
+
+                                    <Empty
+                                        description={
+                                            <div>
+                                                <Title level={5}>
+                                                    No Slots Available
+                                                </Title>
+
+                                                <Text type="secondary">
+                                                    There are no available time slots for this date.
+                                                    Please choose another date.
+                                                </Text>
+                                            </div>
+                                        }
+                                    >
+
+                                        <Button
+                                            type="primary"
+                                            onClick={() => {
+                                                setCurrentStep(3);
+                                                setSelectedSlot(null);
+                                                setSlots([]);
+                                            }}
+                                        >
+                                            <CalendarOutlined /> Select Another Date
+                                        </Button>
+
+                                    </Empty>
+
+                                ) : (
+
+                                    <Row gutter={[12, 12]}>
+
+                                        {slots.map((slot) => {
+
+                                            const isSelected =
+                                                selectedSlot?.slotId === slot.slotId;
+
+                                            const isUnavailable =
+                                                !slot.availableCapacity ||
+                                                slot.availableCapacity <= 0;
+
+                                            return (
+
+                                                <Col
+                                                    xs={12}
+                                                    sm={8}
+                                                    md={6}
+                                                    key={slot.slotId}
+                                                >
+
+                                                    <Button
+                                                        block
+                                                        size="large"
+                                                        disabled={isUnavailable}
+                                                        onClick={() =>
+                                                            setSelectedSlot(slot)
+                                                        }
+                                                        style={{
+                                                            height: 55,
+
+                                                            background: isSelected
+                                                                ? '#155eef'
+                                                                : '#ffffff',
+
+                                                            color: isSelected
+                                                                ? '#ffffff'
+                                                                : '#155eef',
+
+                                                            border: isSelected
+                                                                ? '2px solid #155eef'
+                                                                : '1px solid #155eef',
+
+                                                            fontWeight: 600,
+                                                        }}
+                                                    >
+
+                                                        {slot.startTime.slice(0, 5)}
+
+                                                        {isSelected && (
+                                                            <CheckCircleFilled
+                                                                style={{ marginLeft: 5 }}
+                                                            />
+                                                        )}
+
+                                                    </Button>
+
+                                                    <div
+                                                        style={{
+                                                            textAlign: 'center',
+                                                            marginTop: 5,
+                                                        }}
+                                                    >
+                                                        <Text type="secondary" style={{ fontSize: 11 }}>
+                                                            {isUnavailable
+                                                                ? 'Unavailable'
+                                                                : `${slot.availableCapacity} spaces`}
+                                                        </Text>
+                                                    </div>
+
+                                                </Col>
+
+                                            );
+
+                                        })}
+
+                                    </Row>
+
+                                )}
+
+                                <Divider />
+
+                                <Title level={5}>
+                                    Additional Information
+                                </Title>
+
+                                <TextArea
+                                    rows={3}
+                                    maxLength={1000}
+                                    showCount
+                                    placeholder="Enter additional information about your vehicle..."
+                                    value={customerNote}
+                                    onChange={(event) =>
+                                        setCustomerNote(event.target.value)
+                                    }
+                                />
+
+                            </Col>
+
+                            {/* Booking Summary */}
+
+                            <Col xs={24} lg={9}>
+
+                                <Card
+                                    style={{
+                                        borderRadius: 12,
+                                        background: '#f8faff',
+                                    }}
+                                >
+
+                                    <Title level={4}>
+                                        Booking Summary
+                                    </Title>
+
+                                    <Divider />
+
+                                    <Text type="secondary">
+                                        Vehicle
+                                    </Text>
+
+                                    <Title level={5}>
+                                        {selectedVehicle
+                                            ? `${selectedVehicle.brand} ${selectedVehicle.model}`
+                                            : '-'}
+                                    </Title>
+
+                                    <Text type="secondary">
+                                        Service
+                                    </Text>
+
+                                    <Title level={5}>
+                                        {selectedService?.serviceName || '-'}
+                                    </Title>
+
+                                    <Text type="secondary">
+                                        Date
+                                    </Text>
+
+                                    <Title level={5}>
+                                        {bookingDate?.format('DD MMMM YYYY')}
+                                    </Title>
+
+                                    <Text type="secondary">
+                                        Selected Time
+                                    </Text>
+
+                                    <Title level={5} style={{ color: '#155eef' }}>
+                                        {selectedSlot
+                                            ? `${selectedSlot.startTime.slice(0, 5)} - ${selectedSlot.endTime.slice(0, 5)}`
+                                            : 'Not selected'}
+                                    </Title>
+
+                                    <Divider />
+
+                                    <Text type="secondary">
+                                        Service Price
+                                    </Text>
+
+                                    <Title level={3} style={{ color: '#155eef' }}>
+                                        Rs. {Number(selectedService?.price || 0).toLocaleString('en-LK')}
+                                    </Title>
+
+                                </Card>
+
+                            </Col>
+
+                        </Row>
+
+                    </>
+
+                )}
+
+                {/* ================================= */}
+                {/* FOOTER BUTTONS */}
+                {/* ================================= */}
+
+                <Divider style={{ marginTop: 35 }} />
+
+                <Row
+                    justify="space-between"
+                    align="middle"
+                    gutter={[12, 12]}
+                >
+
+                    <Col>
+
+                        {currentStep > 1 && (
+
+                            <Button
+                                size="large"
+                                icon={<ArrowLeftOutlined />}
+                                onClick={handleBack}
+                            >
+                                Back
+                            </Button>
+
+                        )}
+
+                    </Col>
+
+                    <Col>
+
+                        <Row gutter={10}>
+
+                            <Col>
+
+                                <Button
+                                    size="large"
+                                    onClick={handleCancel}
+                                >
+                                    Cancel
+                                </Button>
+
+                            </Col>
+
+                            <Col>
+
+                                {currentStep < 4 ? (
+
+                                    <Button
+                                        type="primary"
+                                        size="large"
+                                        icon={<ArrowRightOutlined />}
+                                        iconPlacement="end"
+                                        loading={searchingSlots}
+                                        onClick={handleNext}
+                                    >
+                                        Next
+                                    </Button>
+
+                                ) : (
+
+                                    <Button
+                                        type="primary"
+                                        size="large"
+                                        icon={<CalendarOutlined />}
+                                        loading={submitting}
+                                        disabled={!selectedSlot || slots.length === 0}
+                                        onClick={handleCreateBooking}
+                                    >
+                                        Book Appointment
+                                    </Button>
+
+                                )}
+
+                            </Col>
+
+                        </Row>
+
+                    </Col>
+
+                </Row>
+
+            </Card>
 
         </div>
 
@@ -462,4 +1301,4 @@ const Bookings = () => {
 
 };
 
-export default Bookings;
+export default Bookings

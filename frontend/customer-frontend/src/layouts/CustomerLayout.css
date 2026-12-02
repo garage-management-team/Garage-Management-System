@@ -1,59 +1,442 @@
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&display=swap');
+
+/* =====================================
+   MAIN LAYOUT
+===================================== */
+
 .customer-layout {
-  min-height: 100vh;
+    min-height: 100vh;
+    background: #f5f7fb;
 }
+
+.customer-main-layout {
+    min-height: 100vh;
+    background: #f5f7fb;
+}
+
+/* =====================================
+   SIDEBAR
+===================================== */
 
 .customer-sidebar {
-  background: #102b50 !important;
+    background: #071629 !important;
+    min-height: 100vh;
+    position: relative;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.04);
 }
+
+.customer-sidebar .ant-layout-sider-children {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* =====================================
+   SIDEBAR LOGO
+===================================== */
 
 .sidebar-logo {
-  height: 120px;
-  padding: 25px 15px;
-  text-align: center;
-  color: white;
+    height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 22px;
+    gap: 12px;
+    flex-shrink: 0;
 }
 
-.sidebar-logo h3 {
-  color: white !important;
-  margin-bottom: 5px !important;
+.logo-icon {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #155eef, #3695ff);
+    color: white;
+    font-size: 23px;
+    box-shadow: 0 4px 15px rgba(21, 94, 239, 0.3);
 }
 
-.sidebar-logo span {
-  color: #cbd5e1;
-  font-size: 12px;
+.logo-image {
+    width: 60px;
+    height: 60px;
+    min-width: 80px;
+    object-fit: contain;
+    border-radius: 10px;
 }
 
-.customer-sidebar .ant-menu {
-  background: #102b50;
-  border-inline-end: none;
+.logo-text h3 {
+    color: #ffffff !important;
+    font-size: 21px;
+    font-weight: 900;
+    margin: 0 !important;
+    line-height: 1.2;
+}
+
+.logo-text span {
+    color: #8998ad;
+    white-space: nowrap;
+}
+.logo-title {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #38BDF8;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+}
+
+.logo-subtitle {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: #CBD5E1;
+  letter-spacing: 0.2px;
+  line-height: 0.8;
+}
+.logo-title {
+  transition: color 0.3s ease;
+}
+
+.logo-title:hover {
+  color: #7DD3FC;
+}
+.logo-title {
+  transition: color 0.3s ease;
+}
+
+.logo-title:hover {
+  color: #7DD3FC;
+}
+/* =====================================
+   SIDEBAR MENU
+===================================== */
+
+.sidebar-menu {
+    background: #071629 !important;
+    border-inline-end: none !important;
+    padding: 5px 9px;
+    flex: 1;
+}
+
+.customer-sidebar .ant-menu-item-group-title {
+    color: #718198 !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    padding: 18px 20px 0px !important;
+}
+
+.customer-sidebar .ant-menu-item {
+    height: 47px !important;
+    line-height: 47px !important;
+    margin: 4px 7px !important;
+    width: calc(100% - 14px) !important;
+    border-radius: 11px !important;
+    color: #c3cedd !important;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.customer-sidebar .ant-menu-item .anticon {
+    font-size: 19px;
+}
+
+.customer-sidebar .ant-menu-item:hover {
+    color: #ffffff !important;
+    background: #142a46 !important;
 }
 
 .customer-sidebar .ant-menu-item-selected {
-  background: #155eef !important;
+    color: #ffffff !important;
+    background: linear-gradient(100deg, #155eef, #318bfa) !important;
+    box-shadow: 0 4px 12px rgba(21, 94, 239, 0.2);
 }
+
+.customer-sidebar .ant-menu-item-selected .anticon {
+    color: #ffffff !important;
+}
+
+/* Notification badge in sidebar */
+
+.notification-menu-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+}
+
+.notification-menu-label .ant-badge-count {
+    background: #ef4444;
+    min-width: 21px;
+    height: 21px;
+    line-height: 24px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0;
+    box-shadow: none;
+}
+
+/* =====================================
+   SIDEBAR FOOTER
+===================================== */
+
+.sidebar-footer {
+    position: relative;
+    padding: 15px 9px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.logout-button {
+    height: 45px;
+    color: #c3cedd !important;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    padding-left: 18px;
+    border-radius: 9px;
+}
+
+.logout-button:hover {
+    background: #142a46 !important;
+    color: #ffffff !important;
+}
+
+.logout-button .anticon {
+    font-size: 17px;
+}
+
+.collapse-button {
+    position: absolute;
+    right: -20px;
+    top: -15px;
+    z-index: 10;
+    width: 32px;
+    height: 32px;
+    background: #ffffff !important;
+    color: #344054 !important;
+    border: 1px solid #e4e7ec;
+    border-radius: 9px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.collapse-button:hover {
+    color: #155eef !important;
+}
+
+/* =====================================
+   HEADER
+===================================== */
 
 .customer-header {
-  background: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 25px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    height: 76px !important;
+    line-height: normal !important;
+    background: #ffffff !important;
+    padding: 0 28px !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #eaecf0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
 }
 
-.customer-header h4 {
-  margin: 0 !important;
-  color: #102b50 !important;
+/* Header page information */
+
+.header-page-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
 }
+
+.header-page-info .ant-breadcrumb {
+    font-size: 10px;
+    color: #98a2b3;
+    font-weight: 600;
+}
+
+.breadcrumb-active {
+    color: #155eef;
+    font-weight: 700;
+}
+
+.header-page-info h4 {
+    margin: 0 !important;
+    color: #101828 !important;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* =====================================
+   HEADER ACTIONS
+===================================== */
 
 .header-actions {
-  display: flex;
-  align-items: center;
-  gap: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 
+.header-notification-button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #eaecf0;
+    border-radius: 10px;
+    color: #344054 !important;
+    font-size: 19px;
+}
+
+.header-notification-button .anticon {
+    font-size: 22px;
+}
+
+.header-notification-button .ant-badge-dot {
+    width: 8px;
+    height: 8px;
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
+
+
+.header-notification-button:hover {
+    color: #155eef !important;
+    background: #f0f6ff !important;
+}
+
+.header-divider {
+    height: 35px;
+    width: 1px;
+    background: #eaecf0;
+}
+
+/* =====================================
+   CUSTOMER PROFILE
+===================================== */
+
+.customer-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 5px 7px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.customer-profile:hover {
+    background: #f8fafc;
+}
+
+.customer-avatar {
+    background: #172b43 !important;
+    color: #ffffff !important;
+    border: 2px solid #e4e7ec;
+    font-size: 13px !important;
+    font-weight: 600;
+}
+
+.customer-profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.customer-profile-info .ant-typography {
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.customer-profile-info .ant-typography-secondary {
+    font-size: 10px;
+}
+
+.profile-arrow {
+    color: #98a2b3;
+    font-size: 10px;
+    margin-left: 5px;
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
 .customer-content {
-  padding: 25px;
-  background: #f4f7fb;
-  min-height: calc(100vh - 64px);
+    padding: 25px 28px;
+    background: #f5f7fb;
+    min-height: calc(100vh - 76px);
+}
+
+/* =====================================
+   COLLAPSED SIDEBAR
+===================================== */
+
+.customer-sidebar.ant-layout-sider-collapsed .sidebar-logo {
+    justify-content: center;
+    padding: 0;
+}
+
+.customer-sidebar.ant-layout-sider-collapsed .sidebar-menu {
+    padding-left: 5px;
+    padding-right: 5px;
+}
+
+.customer-sidebar.ant-layout-sider-collapsed .ant-menu-item {
+    width: 50px !important;
+    margin-left: 10px !important;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    .customer-header {
+        padding: 0 15px !important;
+    }
+
+    .customer-content {
+        padding: 16px;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .customer-profile-info,
+    .profile-arrow {
+        display: none;
+    }
+
+    .header-page-info h4 {
+        font-size: 16px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .customer-header {
+        height: 65px !important;
+    }
+
+    .header-page-info .ant-breadcrumb {
+        font-size: 9px;
+    }
+
+    .customer-content {
+        padding: 12px;
+    }
+
+    .header-divider {
+        display: none;
+    }
+
 }
