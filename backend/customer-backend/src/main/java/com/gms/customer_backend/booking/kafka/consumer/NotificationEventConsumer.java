@@ -44,7 +44,9 @@ public class NotificationEventConsumer {
             NotificationMessage notification =
                     notificationService.createNotification(event);
 
-            notificationService.sendNotification(notification);
+            if (notification != null) {
+                notificationService.sendNotification(notification);
+            }
 
         } catch (Exception exception) {
 

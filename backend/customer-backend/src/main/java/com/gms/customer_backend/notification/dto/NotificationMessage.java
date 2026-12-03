@@ -16,11 +16,13 @@ import java.util.UUID;
 @AllArgsConstructor
 public class NotificationMessage {
 
+    private UUID notificationId;
+
     private UUID bookingId;
 
     private UUID customerId;
 
-    private String type;
+    private NotificationType type;
 
     private String title;
 

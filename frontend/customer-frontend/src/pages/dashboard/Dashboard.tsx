@@ -29,6 +29,8 @@ import {
 } from '@ant-design/icons';
 
 import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+
 
 import { getMyVehicles } from '../../services/vehicleService';
 import { getActiveServices } from '../../services/serviceService';
@@ -41,7 +43,7 @@ import type { VehicleResponse } from '../../types/vehicle.types';
 import type { CustomerNotification } from '../../types/notification.types';
 
 import './Dashboard.css';
-
+dayjs.extend(utc);
 const { Title, Text } = Typography;
 
 function Dashboard() {
@@ -219,21 +221,27 @@ function Dashboard() {
         .diff(dayjs().startOf('day'), 'day')
     : null;
 
-  // =====================================
-  // RECENT NOTIFICATIONS
-  // =====================================
+// =====================================
+// RECENT NOTIFICATIONS
+// =====================================
 
-  const recentNotifications = useMemo(() => {
+const recentNotifications = useMemo(() => {
+  return [...notifications]
+    .sort((a, b) => {
+      // 1. Show unread notifications first
+      if (a.isRead !== b.isRead) {
+        return a.isRead ? 1 : -1;
+      }
 
-    return [...notifications]
-      .sort(
-        (a, b) =>
-          dayjs(b.timestamp).valueOf() -
-          dayjs(a.timestamp).valueOf()
-      )
-      .slice(0, 3);
+      // 2. Show newest notifications first
+      return (
+        dayjs(b.timestamp).valueOf() -
+        dayjs(a.timestamp).valueOf()
+      );
+    })
+    .slice(0, 3);
 
-  }, [notifications]);
+}, [notifications]);
 
   // =====================================
   // BOOKING TABLE COLUMNS
@@ -1001,9 +1009,10 @@ function Dashboard() {
                   className="notification-time"
                 >
 
-                  {dayjs(notification.timestamp).format(
-                    'DD MMM, hh:mm A'
-                  )}
+                 {dayjs
+                    .utc(notification.timestamp)
+                    .local()
+                    .format('DD MMM, hh:mm A')}
 
                 </Text>
 

@@ -1,6 +1,7 @@
 export type NotificationType = 'PENDING' | 'ACCEPT' | 'REJECT';
 
 export interface NotificationMessage {
+  notificationId: string;
   bookingId: string;
   customerId: string;
   type: NotificationType;
