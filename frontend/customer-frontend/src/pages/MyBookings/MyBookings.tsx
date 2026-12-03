@@ -138,7 +138,7 @@ function MyBookings() {
           icon: <HourglassOutlined />,
         };
 
-      case 'CONFIRMED':
+      case 'ACCEPT':
         return {
           label: 'Confirmed',
           color: 'success',
@@ -146,9 +146,9 @@ function MyBookings() {
           icon: <CheckCircleOutlined />,
         };
 
-      case 'REJECTED':
+      case 'REJECT':
         return {
-          label: status ==='Rejected',
+          label: 'Rejected',
           color: 'error',
           className: 'status-cancelled',
           icon: <CloseCircleOutlined />,
@@ -179,14 +179,14 @@ function MyBookings() {
 
   const confirmedBookings = bookings.filter(
     (booking) =>
-      ['CONFIRMED'].includes(
+      ['ACCEPT'].includes(
         booking.status.toUpperCase()
       )
   ).length;
 
   const cancelledBookings = bookings.filter(
     (booking) =>
-      ['REJECTED'].includes(
+      ['REJECT'].includes(
         booking.status.toUpperCase()
       )
   ).length;
@@ -370,8 +370,8 @@ function MyBookings() {
               { value: 'ALL', label: 'All Status' },
               { value: 'PROCESSING', label: 'Processing' },
               { value: 'PENDING', label: 'Pending' },
-              { value: 'CONFIRMED', label: 'Confirmed' },
-              { value: 'REJECTED', label: 'Rejected' },
+              { value: 'ACCEPT', label: 'Confirmed' },
+              { value: 'REJECT', label: 'Rejected' },
             ]}
           />
 

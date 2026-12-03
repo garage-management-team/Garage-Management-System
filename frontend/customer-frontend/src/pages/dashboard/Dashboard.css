@@ -1,0 +1,526 @@
+/* =====================================
+   DASHBOARD PAGE
+===================================== */
+
+.dashboard-page {
+  width: 100%;
+  padding: 4px 0 30px;
+  box-sizing: border-box;
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.dashboard-heading h2 {
+  margin-bottom: 5px !important;
+  color: #172b4d;
+}
+
+.dashboard-summary {
+  margin-bottom: 22px;
+}
+
+
+/* =====================================
+   SUMMARY CARDS
+===================================== */
+
+.dashboard-stat-card {
+  height: 100%;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(20, 40, 80, 0.04);
+  transition: all 0.25s ease;
+}
+
+.dashboard-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(20, 40, 80, 0.09);
+}
+
+.dashboard-stat-card .ant-card-body {
+  padding: 22px;
+}
+
+.stat-card-content {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.stat-icon {
+  width: 65px;
+  height: 65px;
+  min-width: 65px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 29px;
+}
+
+.stat-icon-blue {
+  background: #e8f2ff;
+  color: #1677ff;
+}
+
+.stat-icon-green {
+  background: #e6f9ef;
+  color: #22b86a;
+}
+
+.stat-icon-purple {
+  background: #f0eaff;
+  color: #7047eb;
+}
+
+.stat-icon-orange {
+  background: #fff1e5;
+  color: #f08a24;
+}
+
+.dashboard-stat-card h2 {
+  margin: 4px 0 !important;
+  color: #155eef;
+}
+
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.dashboard-main-row {
+  margin-bottom: 20px;
+}
+
+.dashboard-content-card {
+  height: 100%;
+  border: 1px solid #edf0f5;
+  border-radius: 15px;
+  box-shadow: 0 4px 16px rgba(20, 40, 80, 0.045);
+}
+
+.dashboard-content-card .ant-card-head {
+  min-height: 62px;
+  border-bottom: 1px solid #f0f2f6;
+}
+
+.dashboard-content-card .ant-card-head-title {
+  padding: 17px 0;
+}
+
+.dashboard-content-card .ant-card-body {
+  padding: 20px;
+}
+
+.dashboard-card-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #172b4d;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.dashboard-card-title .anticon {
+  color: #1677ff;
+  font-size: 21px;
+}
+
+
+/* =====================================
+   UPCOMING BOOKINGS TABLE
+===================================== */
+
+.upcoming-bookings-card {
+  min-height: 390px;
+}
+
+.upcoming-bookings-card .ant-table {
+  font-size: 13px;
+}
+
+.upcoming-bookings-card .ant-table-thead > tr > th {
+  background: #f3f6fb;
+  color: #64748b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.upcoming-bookings-card .ant-table-tbody > tr > td {
+  padding: 12px 8px;
+}
+
+.upcoming-bookings-card .ant-table-tbody > tr:hover > td {
+  background: #f8faff !important;
+}
+
+.booking-date-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f0f4fa;
+  border-radius: 8px;
+  padding: 7px;
+  min-width: 65px;
+}
+
+.booking-date-cell strong {
+  color: #172b4d;
+}
+
+.booking-date-cell span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.booking-vehicle-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 150px;
+}
+
+.booking-vehicle-cell > div:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.booking-vehicle-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #edf4ff;
+  color: #1677ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 18px;
+}
+
+.booking-service,
+.booking-time {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.booking-service .anticon {
+  color: #64748b;
+}
+
+.booking-time .anticon {
+  color: #1677ff;
+}
+
+
+/* =====================================
+   RIGHT COLUMN
+===================================== */
+
+.dashboard-right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+
+/* =====================================
+   NEXT SERVICE
+===================================== */
+
+.next-service-card {
+  border-color: #ffe0ad;
+  background: linear-gradient(135deg, #fffaf0, #ffffff);
+}
+
+.next-service-card .ant-card-head {
+  background: #fff8e9;
+  border-radius: 15px 15px 0 0;
+}
+
+.next-service-card .dashboard-card-title .anticon {
+  color: #d97706;
+}
+
+.next-service-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.next-service-icon {
+  width: 76px;
+  height: 76px;
+  min-width: 76px;
+  border-radius: 14px;
+  background: #fff0d7;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 38px;
+  color: #d97706;
+}
+
+.next-service-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.next-service-details h5 {
+  margin: 0 !important;
+  color: #172b4d;
+}
+
+.next-service-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+
+/* =====================================
+   SERVICE OVERVIEW
+===================================== */
+
+.service-overview-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 20px;
+  padding: 5px 0;
+}
+
+.service-progress {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Donut chart */
+
+.booking-donut {
+  width: 125px;
+  height: 125px;
+  min-width: 125px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.booking-donut-center {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.booking-donut-center h3 {
+  margin: 0 !important;
+}
+
+/* Booking status list */
+
+.service-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 135px;
+}
+
+.service-status-list > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+}
+
+.service-status-list strong {
+  margin-left: auto;
+  color: #172b4d;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  border-radius: 50%;
+}
+
+.accepted-dot {
+  background: #22c55e;
+}
+
+.pending-dot {
+  background: #1677ff;
+}
+
+.rejected-dot {
+  background: #f59e0b;
+}
+
+
+/* =====================================
+   RECENT NOTIFICATIONS
+===================================== */
+
+.recent-notifications-card {
+  margin-bottom: 25px;
+}
+
+.recent-notification-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-notification-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 2px;
+  border-bottom: 1px solid #edf0f5;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.recent-notification-item:last-child {
+  border-bottom: none;
+}
+
+.recent-notification-item:hover {
+  background: #f8faff;
+}
+
+.recent-notification-icon {
+  width: 35px;
+  height: 35px;
+  min-width: 35px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 17px;
+}
+
+.recent-notification-icon.accept {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.recent-notification-icon.reject {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.recent-notification-icon.pending {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.recent-notification-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-notification-content .ant-typography {
+  overflow-wrap: anywhere;
+}
+
+.notification-time {
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+
+/* =====================================
+   LOADING
+===================================== */
+
+.dashboard-loading {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+}
+
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 1200px) {
+
+  .dashboard-right-column {
+    flex-direction: column;
+  }
+
+}
+
+@media (max-width: 768px) {
+
+  .dashboard-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dashboard-stat-card .ant-card-body {
+    padding: 17px;
+  }
+
+  .stat-icon {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+    font-size: 24px;
+  }
+
+  .service-overview-content {
+    justify-content: space-between;
+  }
+
+  .recent-notification-item {
+    flex-wrap: wrap;
+  }
+
+  .notification-time {
+    margin-left: 49px;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .dashboard-card-title {
+    font-size: 14px;
+  }
+
+  .service-overview-content {
+    flex-direction: column;
+  }
+
+  .service-status-list {
+    width: 100%;
+  }
+
+}

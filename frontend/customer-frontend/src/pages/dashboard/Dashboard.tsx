@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import {
   Card,
@@ -7,219 +8,1019 @@ import {
   Typography,
   Spin,
   message,
+  Button,
+  Tag,
+  Empty,
+  Table,
 } from 'antd';
+
+import type { ColumnsType } from 'antd/es/table';
 
 import {
   CarOutlined,
   CalendarOutlined,
   ToolOutlined,
   BellOutlined,
+  ClockCircleOutlined,
+  CheckCircleFilled,
+  CloseCircleFilled,
+  ArrowRightOutlined,
+  InfoCircleOutlined,
 } from '@ant-design/icons';
+
+import dayjs from 'dayjs';
 
 import { getMyVehicles } from '../../services/vehicleService';
 import { getActiveServices } from '../../services/serviceService';
 import { getMyBookings } from '../../services/bookingService';
 
+import { useNotifications } from '../../context/NotificationContext';
+
+import type { BookingResponse } from '../../types/booking.types';
+import type { VehicleResponse } from '../../types/vehicle.types';
+import type { CustomerNotification } from '../../types/notification.types';
+
+import './Dashboard.css';
+
 const { Title, Text } = Typography;
 
 function Dashboard() {
 
-  const [vehicleCount, setVehicleCount] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
+  // =====================================
+  // STATES
+  // =====================================
+
+  const [vehicles, setVehicles] = useState<VehicleResponse[]>([]);
+  const [bookings, setBookings] = useState<BookingResponse[]>([]);
   const [serviceCount, setServiceCount] = useState(0);
-  const [serviceLoading, setServiceLoading] = useState(false);
 
-  const [bookingCount, setBookingCount] = useState(0);
-  const [bookingLoading, setBookingLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  // Get customer vehicle count
-  const fetchVehicleCount = async () => {
-    try {
-      setLoading(true);
+  const {
+    notifications,
+    unreadCount,
+  } = useNotifications();
 
-      const response = await getMyVehicles();
+  // =====================================
+  // FETCH DASHBOARD DATA
+  // =====================================
 
-      const vehicles = response.data || [];
+  useEffect(() => {
 
-      setVehicleCount(vehicles.length);
+    const fetchDashboardData = async () => {
 
-    } catch (error: any) {
+      try {
 
-      message.error(
-        error.response?.data?.message ||
-        'Failed to load vehicle count'
-      );
+        setLoading(true);
 
-    } finally {
-      setLoading(false);
-    }
-  };
+        const [
+          vehicleResponse,
+          bookingResponse,
+          serviceResponse,
+        ] = await Promise.all([
+          getMyVehicles(),
+          getMyBookings(),
+          getActiveServices(),
+        ]);
 
-  const fetchServiceCount = async () => {
-    try {
-        setServiceLoading(true);
+        setVehicles(vehicleResponse.data || []);
+        setBookings(bookingResponse.data || []);
+        setServiceCount(serviceResponse.data?.length || 0);
 
-        const response = await getActiveServices();
+      } catch (error: any) {
 
-        const services = response.data || [];
-
-        setServiceCount(services.length);
-
-    } catch (error: any) {
-        console.error('Service count error:', error);
-
-        message.error('Failed to load service count');
-
-    } finally {
-        setServiceLoading(false);
-    }
-};
-
-const fetchBookingCount = async () => {
-    try {
-        setBookingLoading(true);
-
-        const response = await getMyBookings();
-
-        const bookings = response.data || [];
-
-        setBookingCount(bookings.length);
-
-    } catch (error: any) {
-        console.error('Booking count error:', error);
+        console.error('Dashboard data error:', error);
 
         message.error(
-            error.response?.data?.message ||
-            'Failed to load booking count'
+          error.response?.data?.message ||
+          'Failed to load dashboard information'
         );
 
-    } finally {
-        setBookingLoading(false);
-    }
-};
+      } finally {
 
-  // Load vehicle count when dashboard opens
-  useEffect(() => {
-    fetchVehicleCount();
-    fetchServiceCount();
-    fetchBookingCount();
+        setLoading(false);
+
+      }
+
+    };
+
+    fetchDashboardData();
+
   }, []);
 
+  // =====================================
+  // GET VEHICLE DETAILS
+  // =====================================
+
+  const getVehicle = (vehicleId: string) => {
+
+    return vehicles.find(
+      (vehicle) => vehicle.vehicleId === vehicleId
+    );
+
+  };
+
+  // =====================================
+  // UPCOMING ACCEPTED BOOKINGS
+  // NEXT 5 DAYS
+  // =====================================
+
+  const upcomingBookings = useMemo(() => {
+
+    const today = dayjs().startOf('day');
+    const lastDay = today.add(4, 'day').endOf('day');
+
+    return bookings
+      .filter((booking) => {
+
+        const bookingDate = dayjs(booking.bookingDate);
+
+        return (
+          booking.status === 'ACCEPT' &&
+          !bookingDate.isBefore(today) &&
+          !bookingDate.isAfter(lastDay)
+        );
+
+      })
+      .sort((a, b) => {
+
+        const dateDifference =
+          dayjs(a.bookingDate).valueOf() -
+          dayjs(b.bookingDate).valueOf();
+
+        if (dateDifference !== 0) {
+          return dateDifference;
+        }
+
+        return a.startTime.localeCompare(b.startTime);
+
+      });
+
+  }, [bookings]);
+
+  // =====================================
+  // BOOKING STATUS COUNTS
+  // =====================================
+
+  const acceptedCount = bookings.filter(
+    (booking) => booking.status === 'ACCEPT'
+  ).length;
+
+  const pendingCount = bookings.filter(
+    (booking) => booking.status === 'PENDING'
+  ).length;
+
+  const rejectedCount = bookings.filter(
+    (booking) => booking.status === 'REJECT'
+  ).length;
+
+  // Total bookings includes all statuses
+  const totalBookings = bookings.length;
+
+  // Overview includes only three statuses
+  const overviewTotal =
+    acceptedCount + pendingCount + rejectedCount;
+
+  // =====================================
+  // DONUT CHART PERCENTAGE
+  // =====================================
+
+  const getPercentage = (count: number) => {
+
+    if (overviewTotal === 0) {
+      return 0;
+    }
+
+    return (count / overviewTotal) * 100;
+
+  };
+
+  const acceptedPercentage = getPercentage(acceptedCount);
+
+  const pendingPercentage = getPercentage(pendingCount);
+
+  const rejectedPercentage = getPercentage(rejectedCount);
+
+  // =====================================
+  // NEXT SCHEDULED SERVICE
+  // =====================================
+
+  const nextService = upcomingBookings[0];
+
+  const nextServiceVehicle = nextService
+    ? getVehicle(nextService.vehicleId)
+    : undefined;
+
+  const daysUntilService = nextService
+    ? dayjs(nextService.bookingDate)
+        .startOf('day')
+        .diff(dayjs().startOf('day'), 'day')
+    : null;
+
+  // =====================================
+  // RECENT NOTIFICATIONS
+  // =====================================
+
+  const recentNotifications = useMemo(() => {
+
+    return [...notifications]
+      .sort(
+        (a, b) =>
+          dayjs(b.timestamp).valueOf() -
+          dayjs(a.timestamp).valueOf()
+      )
+      .slice(0, 3);
+
+  }, [notifications]);
+
+  // =====================================
+  // BOOKING TABLE COLUMNS
+  // =====================================
+
+  const bookingColumns: ColumnsType<BookingResponse> = [
+
+    {
+      title: 'Date',
+      dataIndex: 'bookingDate',
+      key: 'bookingDate',
+
+      render: (date: string) => (
+
+        <div className="booking-date-cell">
+
+          <strong>
+            {dayjs(date).format('ddd')}
+          </strong>
+
+          <span>
+            {dayjs(date).format('DD MMM')}
+          </span>
+
+        </div>
+
+      ),
+    },
+
+    {
+      title: 'Booking ID',
+      dataIndex: 'bookingId',
+      key: 'bookingId',
+
+      render: (id: string) => (
+
+        <Text strong>
+          {id.slice(0, 8).toUpperCase()}
+        </Text>
+
+      ),
+    },
+
+    {
+      title: 'Vehicle',
+      key: 'vehicle',
+
+      render: (_, booking) => {
+
+        const vehicle = getVehicle(booking.vehicleId);
+
+        return (
+
+          <div className="booking-vehicle-cell">
+
+            <div className="booking-vehicle-icon">
+              <CarOutlined />
+            </div>
+
+            <div>
+
+              <Text strong>
+                {vehicle
+                  ? `${vehicle.brand} ${vehicle.model}`
+                  : 'Vehicle'}
+              </Text>
+
+              <Text type="secondary">
+                {vehicle?.registrationNumber || 'N/A'}
+              </Text>
+
+            </div>
+
+          </div>
+
+        );
+
+      },
+    },
+
+    {
+      title: 'Service',
+      dataIndex: 'serviceName',
+      key: 'serviceName',
+
+      render: (serviceName: string) => (
+
+        <span className="booking-service">
+          <ToolOutlined />
+          {serviceName}
+        </span>
+
+      ),
+    },
+
+    {
+      title: 'Time',
+      dataIndex: 'startTime',
+      key: 'startTime',
+
+      render: (time: string) => (
+
+        <span className="booking-time">
+
+          <ClockCircleOutlined />
+
+          {dayjs(`2000-01-01T${time}`).format('hh:mm A')}
+
+        </span>
+
+      ),
+    },
+
+    {
+      title: 'Status',
+      key: 'status',
+
+      render: () => (
+
+        <Tag color="success" icon={<CheckCircleFilled />}>
+          Accepted
+        </Tag>
+
+      ),
+    },
+
+  ];
+
+  // =====================================
+  // NOTIFICATION ICON
+  // =====================================
+
+  const getNotificationIcon = (
+    notification: CustomerNotification
+  ) => {
+
+    switch (notification.type) {
+
+      case 'ACCEPT':
+        return <CheckCircleFilled />;
+
+      case 'REJECT':
+        return <CloseCircleFilled />;
+
+      case 'PENDING':
+        return <InfoCircleOutlined />;
+
+      default:
+        return <BellOutlined />;
+
+    }
+
+  };
+
+  // =====================================
+  // LOADING
+  // =====================================
+
+  if (loading) {
+
+    return (
+
+      <div className="dashboard-loading">
+
+        <Spin size="large" />
+
+        <Text type="secondary">
+          Loading dashboard...
+        </Text>
+
+      </div>
+
+    );
+
+  }
+
+  // =====================================
+  // DASHBOARD UI
+  // =====================================
+
   return (
-    <div>
 
-      <Title level={2}>Dashboard</Title>
+    <div className="dashboard-page">
 
-      <Text type="secondary">
-        Welcome to Garage Management System!
-      </Text>
+      {/* =====================================
+          PAGE HEADER
+      ===================================== */}
 
-      <Row gutter={[20, 20]} style={{ marginTop: 30 }}>
+      <div className="dashboard-heading">
 
-        {/* My Vehicles */}
+        <div>
 
-        <Col xs={24} sm={12} lg={6}>
-          <Card>
+          <Title level={2}>
+            Dashboard
+          </Title>
 
-            <CarOutlined
-              style={{
-                fontSize: 30,
-                color: '#155eef',
-              }}
-            />
+          <Text type="secondary">
+            Welcome to Garage Management System!
+          </Text>
 
-            <Title level={4}>My Vehicles</Title>
+        </div>
 
-            <Spin spinning={loading}>
-              <Title level={2} style={{ color: '#155eef' }}>
-                {vehicleCount}
-              </Title>
-            </Spin>
+      </div>
 
-            <Text type="secondary">
-              Registered vehicles
-            </Text>
+
+      {/* =====================================
+          SUMMARY CARDS
+      ===================================== */}
+
+      <Row
+        gutter={[20, 20]}
+        className="dashboard-summary"
+      >
+
+        {/* MY VEHICLES */}
+
+        <Col xs={24} sm={12} xl={6}>
+
+          <Card className="dashboard-stat-card">
+
+            <div className="stat-card-content">
+
+              <div className="stat-icon stat-icon-blue">
+                <CarOutlined />
+              </div>
+
+              <div>
+
+                <Text strong>
+                  My Vehicles
+                </Text>
+
+                <Title level={2}>
+                  {vehicles.length}
+                </Title>
+
+                <Text type="secondary">
+                  Registered vehicles
+                </Text>
+
+              </div>
+
+            </div>
 
           </Card>
+
         </Col>
 
-        {/* My Bookings */}
 
-        <Col xs={24} sm={12} lg={6}>
-          <Card>
+        {/* MY BOOKINGS */}
 
-            <CalendarOutlined
-              style={{
-                fontSize: 30,
-                color: '#155eef',
-              }}
-            />
+        <Col xs={24} sm={12} xl={6}>
 
-            <Title level={4}>My Bookings</Title>
+          <Card className="dashboard-stat-card">
 
-            <Spin spinning={bookingLoading}>
-              <Title level={2} style={{ color: '#155eef' }}>
-                {bookingCount}
-              </Title>
-            </Spin>
+            <div className="stat-card-content">
 
-            <Text type="secondary">
-              Total bookings
-            </Text>
+              <div className="stat-icon stat-icon-green">
+                <CalendarOutlined />
+              </div>
+
+              <div>
+
+                <Text strong>
+                  My Bookings
+                </Text>
+
+                <Title level={2}>
+                  {totalBookings}
+                </Title>
+
+                <Text type="secondary">
+                  Total bookings
+                </Text>
+
+              </div>
+
+            </div>
 
           </Card>
+
         </Col>
 
-        {/* Services */}
 
-        <Col xs={24} sm={12} lg={6}>
-          <Card>
+        {/* SERVICES */}
 
-            <ToolOutlined
-              style={{
-                fontSize: 30,
-                color: '#155eef',
-              }}
-            />
+        <Col xs={24} sm={12} xl={6}>
 
-            <Title level={4}>Services</Title>
-            <Spin spinning={serviceLoading}>
-              <Title level={2} style={{ color: '#155eef' }}>{serviceCount}</Title>
-            </Spin>
+          <Card className="dashboard-stat-card">
 
-            <Text type="secondary">
-              Explore garage services
-            </Text>
+            <div className="stat-card-content">
+
+              <div className="stat-icon stat-icon-purple">
+                <ToolOutlined />
+              </div>
+
+              <div>
+
+                <Text strong>
+                  Services
+                </Text>
+
+                <Title level={2}>
+                  {serviceCount}
+                </Title>
+
+                <Text type="secondary">
+                  Explore garage services
+                </Text>
+
+              </div>
+
+            </div>
 
           </Card>
+
         </Col>
 
-        {/* Notifications */}
 
-        <Col xs={24} sm={12} lg={6}>
-          <Card>
+        {/* NOTIFICATIONS */}
 
-            <BellOutlined
-              style={{
-                fontSize: 30,
-                color: '#155eef',
-              }}
-            />
+        <Col xs={24} sm={12} xl={6}>
 
-            <Title level={4}>Notifications</Title>
+          <Card className="dashboard-stat-card">
 
-            <Text type="secondary">
-              View booking updates
-            </Text>
+            <div className="stat-card-content">
+
+              <div className="stat-icon stat-icon-orange">
+                <BellOutlined />
+              </div>
+
+              <div>
+
+                <Text strong>
+                  Notifications
+                </Text>
+
+                <Title level={2}>
+                  {unreadCount}
+                </Title>
+
+                <Text type="secondary">
+                  Unread notifications
+                </Text>
+
+              </div>
+
+            </div>
 
           </Card>
+
         </Col>
 
       </Row>
 
+
+      {/* =====================================
+          MAIN DASHBOARD CONTENT
+      ===================================== */}
+
+      <Row
+        gutter={[20, 20]}
+        className="dashboard-main-row"
+      >
+
+        {/* =====================================
+            UPCOMING ACCEPTED BOOKINGS
+        ===================================== */}
+
+        <Col xs={24} xl={16}>
+
+          <Card
+
+            className="dashboard-content-card upcoming-bookings-card"
+
+            title={
+
+              <div className="dashboard-card-title">
+
+                <CalendarOutlined />
+
+                <span>
+                  Upcoming Accepted Bookings
+                </span>
+
+                <Tag color="blue">
+                  Next 5 Days
+                </Tag>
+
+              </div>
+
+            }
+
+            extra={
+
+              <Button
+                type="link"
+                onClick={() => navigate('/viewmybookings')}
+              >
+
+                View All <ArrowRightOutlined />
+
+              </Button>
+
+            }
+
+          >
+
+            {upcomingBookings.length === 0 ? (
+
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="No accepted bookings in the next 5 days"
+              />
+
+            ) : (
+
+              <Table
+
+                columns={bookingColumns}
+
+                dataSource={upcomingBookings}
+
+                rowKey="bookingId"
+
+                pagination={false}
+
+                scroll={{ x: 750 }}
+
+                size="middle"
+
+              />
+
+            )}
+
+          </Card>
+
+        </Col>
+
+
+        {/* =====================================
+            RIGHT SIDE CONTENT
+        ===================================== */}
+
+        <Col xs={24} xl={8}>
+
+          <div className="dashboard-right-column">
+
+
+            {/* =====================================
+                NEXT SERVICE SOON
+            ===================================== */}
+
+            <Card
+
+              className="dashboard-content-card next-service-card"
+
+              title={
+
+                <div className="dashboard-card-title">
+
+                  <ClockCircleOutlined />
+
+                  <span>
+                    Next Service Soon
+                  </span>
+
+                </div>
+
+              }
+
+            >
+
+              {nextService ? (
+
+                <div className="next-service-content">
+
+                  <div className="next-service-icon">
+                    <CarOutlined />
+                  </div>
+
+                  <div className="next-service-details">
+
+                    <Title level={5}>
+
+                      {nextServiceVehicle
+                        ? `${nextServiceVehicle.brand} ${nextServiceVehicle.model}`
+                        : 'Your Vehicle'}
+
+                    </Title>
+
+                    <Text type="secondary">
+
+                      {nextServiceVehicle?.registrationNumber ||
+                        'Vehicle registration unavailable'}
+
+                    </Text>
+
+                    <div className="next-service-date">
+
+                      <CalendarOutlined />
+
+                      {dayjs(nextService.bookingDate).format(
+                        'DD MMM YYYY'
+                      )}
+
+                    </div>
+
+                    <Text>
+                      <ToolOutlined /> {nextService.serviceName}
+                    </Text>
+
+                    <div>
+
+                      <Tag color="orange">
+
+                        {daysUntilService === 0
+                          ? 'Today'
+                          : daysUntilService === 1
+                            ? 'Tomorrow'
+                            : `${daysUntilService} Days Remaining`}
+
+                      </Tag>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              ) : (
+
+                <Empty
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  description="No upcoming service scheduled"
+                />
+
+              )}
+
+            </Card>
+
+
+            {/* =====================================
+                SERVICE OVERVIEW
+            ===================================== */}
+
+            <Card
+
+              className="dashboard-content-card service-overview-card"
+
+              title={
+
+                <div className="dashboard-card-title">
+
+                  <CalendarOutlined />
+
+                  <span>
+                    Service Overview
+                  </span>
+
+                </div>
+
+              }
+
+            >
+
+              {overviewTotal === 0 ? (
+
+                <Empty
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  description="No booking statistics available"
+                />
+
+              ) : (
+
+                <div className="service-overview-content">
+
+
+                  {/* DONUT CHART */}
+
+                  <div className="service-progress">
+
+                    <div
+
+                      className="booking-donut"
+
+                      style={{
+
+                        background: `conic-gradient(
+                          #22c55e 0% ${acceptedPercentage}%,
+                          #1677ff ${acceptedPercentage}% ${acceptedPercentage + pendingPercentage}%,
+                          #f59e0b ${acceptedPercentage + pendingPercentage}% 100%
+                        )`,
+
+                      }}
+
+                    >
+
+                      <div className="booking-donut-center">
+
+                        <Title level={3}>
+                          {overviewTotal}
+                        </Title>
+
+                        <Text type="secondary">
+                          Bookings
+                        </Text>
+
+                      </div>
+
+                    </div>
+
+                  </div>
+
+
+                  {/* STATUS LIST */}
+
+                  <div className="service-status-list">
+
+                    <div>
+
+                      <span className="status-dot accepted-dot" />
+
+                      <span>
+                        Accepted
+                      </span>
+
+                      <strong>
+                        {acceptedCount}
+                      </strong>
+
+                    </div>
+
+
+                    <div>
+
+                      <span className="status-dot pending-dot" />
+
+                      <span>
+                        Pending
+                      </span>
+
+                      <strong>
+                        {pendingCount}
+                      </strong>
+
+                    </div>
+
+
+                    <div>
+
+                      <span className="status-dot rejected-dot" />
+
+                      <span>
+                        Rejected
+                      </span>
+
+                      <strong>
+                        {rejectedCount}
+                      </strong>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              )}
+
+            </Card>
+
+          </div>
+
+        </Col>
+
+      </Row>
+
+
+      {/* =====================================
+          RECENT NOTIFICATIONS
+      ===================================== */}
+
+      <Card
+
+        className="dashboard-content-card recent-notifications-card"
+
+        title={
+
+          <div className="dashboard-card-title">
+
+            <BellOutlined />
+
+            <span>
+              Recent Notifications
+            </span>
+
+          </div>
+
+        }
+
+        extra={
+
+          <Button
+            type="link"
+            onClick={() => navigate('/notifications')}
+          >
+
+            View All <ArrowRightOutlined />
+
+          </Button>
+
+        }
+
+      >
+
+        {recentNotifications.length === 0 ? (
+
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description="No notifications yet"
+          />
+
+        ) : (
+
+          <div className="recent-notification-list">
+
+            {recentNotifications.map((notification) => (
+
+              <div
+
+                key={notification.id}
+
+                className="recent-notification-item"
+
+                onClick={() => navigate('/notifications')}
+
+              >
+
+                <div
+
+                  className={`recent-notification-icon ${notification.type.toLowerCase()}`}
+
+                >
+
+                  {getNotificationIcon(notification)}
+
+                </div>
+
+
+                <div className="recent-notification-content">
+
+                  <Text strong>
+                    {notification.title}
+                  </Text>
+
+                  <Text type="secondary">
+                    {notification.message}
+                  </Text>
+
+                </div>
+
+
+                <Text
+                  type="secondary"
+                  className="notification-time"
+                >
+
+                  {dayjs(notification.timestamp).format(
+                    'DD MMM, hh:mm A'
+                  )}
+
+                </Text>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        )}
+
+      </Card>
+
     </div>
+
   );
+
 }
 
 export default Dashboard;
