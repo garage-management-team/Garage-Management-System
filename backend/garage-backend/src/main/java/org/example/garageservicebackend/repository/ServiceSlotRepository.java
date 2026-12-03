@@ -41,4 +41,9 @@ public interface ServiceSlotRepository
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT s FROM ServiceSlot s WHERE s.slotId = :slotId")
     Optional<ServiceSlot> findByIdWithLock(@Param("slotId") UUID slotId);
+
+    // Dashboard: Retrieve active slots scheduled for today or in the future
+    List<ServiceSlot> findByActiveTrueAndSlotDateGreaterThanEqual(
+            LocalDate date
+    );
 }

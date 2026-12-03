@@ -10,6 +10,13 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 import org.example.garageservicebackend.entity.ServiceSlot;
 
+import java.time.OffsetDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -40,5 +47,34 @@ public interface BookingRepository
     @Query("SELECT b FROM Booking b WHERE b.bookingId = :bookingId")
     Optional<Booking> findBookingByIdWithLock(
             @Param("bookingId") UUID bookingId
+    );
+    // Dashboard: Count bookings by status
+    long countByBookingStatus(BookingStatus bookingStatus);
+
+    // Dashboard: Retrieve the five most recent bookings
+    List<Booking> findTop5ByOrderByCreatedAtDesc();
+
+    // Dashboard: Retrieve bookings created after a given date
+    List<Booking> findByCreatedAtGreaterThanEqualOrderByCreatedAtAsc(
+            OffsetDateTime startDate
+    );
+
+    // Dashboard: Retrieve upcoming confirmed appointments
+    @Query("""
+    SELECT b FROM Booking b
+    JOIN FETCH b.slot s
+    JOIN FETCH s.serviceType
+    WHERE b.bookingStatus = :status
+    AND (
+        s.slotDate > :today
+        OR (s.slotDate = :today AND s.startTime >= :currentTime)
+    )
+    ORDER BY s.slotDate ASC, s.startTime ASC
+    """)
+    Page<Booking> findUpcomingBookings(
+            @Param("status") BookingStatus status,
+            @Param("today") LocalDate today,
+            @Param("currentTime") LocalTime currentTime,
+            Pageable pageable
     );
 }
