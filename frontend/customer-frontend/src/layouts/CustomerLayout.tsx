@@ -1,6 +1,8 @@
-import { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-
+import { useNotifications } from '../context/NotificationContext';
+import { useState, useEffect } from 'react';
+import {getMyProfile} from '../services/customerService';
+import { EditOutlined } from '@ant-design/icons';
 
 import {
   DashboardOutlined,
@@ -29,7 +31,7 @@ import {
 } from 'antd';
 
 import type { MenuProps } from 'antd';
-
+import type {CustomerProfile} from '../types/customer.types';
 import './CustomerLayout.css';
 
 const { Sider, Header, Content } = Layout;
@@ -41,6 +43,7 @@ function CustomerLayout() {
   const location = useLocation();
 
   const [collapsed, setCollapsed] = useState(false);
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 
   // Page titles
   const pageTitles: Record<string, string> = {
@@ -56,6 +59,10 @@ function CustomerLayout() {
   const currentPage =
     pageTitles[location.pathname] || 'Dashboard';
 
+
+     const {unreadCount} = useNotifications(); 
+
+     
   // Sidebar menu
   const menuItems: MenuProps['items'] = [
 
@@ -101,23 +108,41 @@ function CustomerLayout() {
           label: (
             <span className="notification-menu-label">
               Notifications
-              <Badge count={3} size="small" />
+              <Badge count={unreadCount}
+               overflowCount={99}
+               size="small" />
             </span>
           ),
         },
         {
           key: '/profile',
           icon: <UserOutlined />,
-          label: 'Profile',
+          label: 'My Profile',
         },
       ],
     },
 
   ];
 
+
+  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
+
+    useEffect(() => {
+    const fetchProfile = async () => {
+        try {
+        const response = await getMyProfile();
+        setCustomer(response);
+        } catch (error) {
+        console.error('Failed to load customer profile:', error);
+        }
+    };
+
+    fetchProfile();
+    }, []);
+
   // Navigate when sidebar item is clicked
   const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
-    navigate(key);
+      navigate(key);
   };
 
   // Logout
@@ -131,11 +156,6 @@ function CustomerLayout() {
       key: 'profile',
       icon: <UserOutlined />,
       label: 'My Profile',
-    },
-    {
-      key: 'settings',
-      icon: <SettingOutlined />,
-      label: 'Account Settings',
     },
     {
       type: 'divider',
@@ -252,7 +272,7 @@ function CustomerLayout() {
             <Breadcrumb
               items={[
                 {
-                  title: 'GMS',
+                  title: 'AGS',
                 },
                 {
                   title: (
@@ -281,8 +301,13 @@ function CustomerLayout() {
               className="header-notification-button"
               onClick={() => navigate('/notifications')}
             >
-              <Badge dot offset={[-2, 3]}>
-                <BellOutlined />
+              <Badge dot={unreadCount > 0} offset={[-2, 3]}>
+                <BellOutlined
+                style={{
+                fontSize: 22,
+                cursor: 'pointer',
+                }} 
+                />
               </Badge>
             </Button>
 
@@ -299,28 +324,30 @@ function CustomerLayout() {
               placement="bottomRight"
             >
 
-              <div className="customer-profile">
+             <div className="customer-profile">
 
                 <Avatar className="customer-avatar">
-                  CU
+                    {customer
+                    ? `${customer.firstName?.charAt(0) ?? ''}${customer.lastName?.charAt(0) ?? ''}`.toUpperCase()
+                    : <UserOutlined />
+                    }
                 </Avatar>
 
                 <div className="customer-profile-info">
 
-                  <Text strong>
-                    Customer
-                  </Text>
+                    <Text strong>
+                    {customer?.firstName ?? 'Loading...'}
+                    </Text>
 
-                  <Text type="secondary">
-                    Customer
-                  </Text>
+                    <Text type="secondary">
+                    {customer?.lastName ?? ''}
+                    </Text>
 
                 </div>
 
                 <DownOutlined className="profile-arrow" />
 
-              </div>
-
+                </div>
             </Dropdown>
 
           </div>
@@ -336,7 +363,6 @@ function CustomerLayout() {
         </Content>
 
       </Layout>
-
     </Layout>
 
   );

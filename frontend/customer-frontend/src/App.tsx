@@ -8,6 +8,8 @@ import Vehicles from './pages/vehicles/Vehicles';
 import Services from './pages/services/Services';
 import Bookings from './pages/bookings/Bookings';
 import MyBookings from './pages/MyBookings/MyBookings';
+import MyProfile from './pages/profile/MyProfile';
+import Notifications from './pages/notifications/Notifications';
 
 function App() {
   return (
@@ -26,6 +28,8 @@ function App() {
           <Route path="/services" element={<Services />} />
           <Route path="/bookings" element={<Bookings />} />
           <Route path="/viewmybookings" element={<MyBookings />} />
+          <Route path="/profile" element={<MyProfile />} />
+          <Route path="/notifications" element={<Notifications />} />
         </Route>
 
       </Routes>
