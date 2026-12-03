@@ -1,36 +1,66 @@
-import { useState } from "react";
-import { Button } from "antd";
-import ConfirmModal from "../../components/common/ConfirmModal";
+import { Row, Col } from "antd";
 
-function Bookings() {
-  const [modalOpen, setModalOpen] = useState(false);
+import {
+  CalendarDays,
+  Clock,
+  CheckCircle,
+  CalendarCheck,
+} from "lucide-react";
 
-  const handleConfirm = () => {
-    console.log("Booking rejected!");
-    setModalOpen(false);
-  };
+import StatCard from "../../components/common/StatCard";
 
+
+function Dashboard() {
   return (
-    <div>
-      <Button
-        danger
-        onClick={() => setModalOpen(true)}
-      >
-        Reject Booking
-      </Button>
+    <div className="space-y-6">
 
-      <ConfirmModal
-        open={modalOpen}
-        title="Reject Booking"
-        description="Are you sure you want to reject this booking?"
-        confirmText="Yes, Reject"
-        cancelText="Cancel"
-        onConfirm={handleConfirm}
-        onCancel={() => setModalOpen(false)}
-        danger
-      />
+      {/* Dashboard Statistics */}
+      <Row gutter={[16, 16]}>
+
+        {/* Total Bookings */}
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            title="Total Bookings"
+            value="250"
+            icon={<CalendarDays size={24} />}
+            color="#6338D8"
+          />
+        </Col>
+
+        {/* Pending Bookings */}
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            title="Pending Bookings"
+            value="18"
+            icon={<Clock size={24} />}
+            color="#F59E0B"
+          />
+        </Col>
+
+        {/* Confirmed Bookings */}
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            title="Confirmed Bookings"
+            value="145"
+            icon={<CheckCircle size={24} />}
+            color="#10B981"
+          />
+        </Col>
+
+        {/* Available Service Slots */}
+        <Col xs={24} sm={12} xl={6}>
+          <StatCard
+            title="Available Service Slots"
+            value="32"
+            icon={<CalendarCheck size={24} />}
+            color="#6338D8"
+          />
+        </Col>
+
+      </Row>
+
     </div>
   );
 }
 
-export default Bookings;
+export default Dashboard;

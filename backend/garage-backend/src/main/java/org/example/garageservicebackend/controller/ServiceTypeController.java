@@ -63,4 +63,18 @@ public class ServiceTypeController {
         );
     }
 
+    // Activate or deactivate a service type
+    @PatchMapping("/{serviceTypeId}/status")
+    public ResponseEntity<ServiceTypeResponseDTO> updateServiceTypeStatus(
+            @PathVariable UUID serviceTypeId,
+            @RequestParam boolean active
+    ) {
+        return ResponseEntity.ok(
+                serviceTypeService.updateServiceTypeStatus(
+                        serviceTypeId,
+                        active
+                )
+        );
+    }
+
 }
