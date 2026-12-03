@@ -63,11 +63,25 @@ function Sidebar() {
       label: "Settings",
     },
     {
-      key: "/login",
+      key: "logout",
       icon: <LogOut size={21} />,
       label: "Logout",
     },
   ];
+
+  // Handle navigation and logout
+  const handleMenuClick = ({ key }) => {
+    if (key === "logout") {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("managerDetails");
+      localStorage.removeItem("tokenExpiration");
+
+      navigate("/login", { replace: true });
+      return;
+    }
+
+    navigate(key);
+  };
 
   // Common Tailwind styles for both menus
   const menuClassName = `
@@ -118,7 +132,7 @@ function Sidebar() {
             mode="inline"
             selectedKeys={[location.pathname]}
             items={menuItems}
-            onClick={({ key }) => navigate(key)}
+            onClick={handleMenuClick}
             className={menuClassName}
           />
         </div>
@@ -132,7 +146,7 @@ function Sidebar() {
                 location.pathname === "/settings" ? ["/settings"] : []
               }
               items={bottomMenuItems}
-              onClick={({ key }) => navigate(key)}
+              onClick={handleMenuClick}
               className={menuClassName}
             />
           </div>

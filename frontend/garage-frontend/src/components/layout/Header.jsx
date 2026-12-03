@@ -50,6 +50,15 @@ function Header() {
   const currentPage =
     pageInfo[location.pathname] || pageInfo["/dashboard"];
 
+  // Handle logout
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("managerDetails");
+    localStorage.removeItem("tokenExpiration");
+
+    navigate("/login", { replace: true });
+  };
+
   // Profile dropdown items
   const profileItems = [
     {
@@ -67,7 +76,7 @@ function Header() {
   // Handle dropdown actions
   const handleMenuClick = ({ key }) => {
     if (key === "logout") {
-      navigate("/login");
+      handleLogout();
     }
   };
 
