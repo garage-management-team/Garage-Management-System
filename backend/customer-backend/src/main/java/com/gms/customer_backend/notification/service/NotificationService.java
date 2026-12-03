@@ -2,8 +2,10 @@ package com.gms.customer_backend.notification.service;
 
 import com.gms.customer_backend.booking.kafka.event.BookingStatusEvent;
 import com.gms.customer_backend.notification.dto.NotificationMessage;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
@@ -27,24 +29,28 @@ public class NotificationService {
         String title;
         String message;
 
-        switch (event.status().toUpperCase()) {
+        String status = event.status() == null
+                ? ""
+                : event.status().trim().toUpperCase();
+
+        switch (status) {
 
             case "PENDING" -> {
-                type = "BOOKING_PENDING";
-                title = "Booking Request Received";
-                message = "Your booking request has been received and is waiting for approval.";
+                type = "PENDING";
+                title = "Booking Pending";
+                message = "Your booking is waiting for manager approval.";
             }
 
-            case "CONFIRMED" -> {
-                type = "BOOKING_CONFIRMED";
-                title = "Booking Confirmed";
-                message = "Good news! Your booking has been confirmed.";
+            case "ACCEPTED", "ACCEPT","CONFIRMED" -> {
+                type = "ACCEPT";
+                title = "Booking Accepted";
+                message = "Your booking has been accepted!";
             }
 
-            case "REJECTED" -> {
-                type = "BOOKING_REJECTED";
+            case "REJECTED", "REJECT" -> {
+                type = "REJECT";
                 title = "Booking Rejected";
-                message = "Sorry, your booking request has been rejected.";
+                message = "Your booking has been rejected.";
 
                 if (event.rejectionReason() != null &&
                         !event.rejectionReason().isBlank()) {
@@ -57,7 +63,7 @@ public class NotificationService {
             );
         }
 
-        return NotificationMessage.builder()
+        NotificationMessage notification = NotificationMessage.builder()
                 .bookingId(event.bookingId())
                 .customerId(event.customerId())
                 .type(type)
@@ -65,11 +71,18 @@ public class NotificationService {
                 .message(message)
                 .timestamp(LocalDateTime.now())
                 .build();
+
+        log.info("Created notification: type={}, bookingId={}, customerId={}",
+                type, event.bookingId(), event.customerId());
+
+        return notification;
     }
 
     public void sendNotification(NotificationMessage notification) {
 
         String customerId = notification.getCustomerId().toString();
+
+        log.info("Sending notification to customer: {}", customerId);
 
         messagingTemplate.convertAndSendToUser(
                 customerId,
@@ -77,6 +90,6 @@ public class NotificationService {
                 notification
         );
 
-        log.info("Notification sent to customer: {}", customerId);
+        log.info("Notification sent successfully to customer: {}", customerId);
     }
 }
