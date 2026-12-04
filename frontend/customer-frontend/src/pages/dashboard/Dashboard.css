@@ -255,6 +255,57 @@
   gap: 16px;
 }
 
+.upcoming-service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.upcoming-service-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0e5d2;
+}
+
+.upcoming-service-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.upcoming-service-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.upcoming-service-vehicle {
+  min-width: 0;
+}
+
+.upcoming-service-vehicle h5 {
+  margin: 0 !important;
+  overflow-wrap: anywhere;
+}
+
+.upcoming-service-vehicle .ant-typography {
+  overflow-wrap: anywhere;
+}
+
+.upcoming-services-loading {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
 .next-service-icon {
   width: 76px;
   height: 76px;

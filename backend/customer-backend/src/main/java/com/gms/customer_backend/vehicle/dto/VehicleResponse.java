@@ -19,6 +19,7 @@ public class VehicleResponse {
     private Integer manufactureYear;
     private String vehicleType;
     private String color;
+    private Integer serviceIntervalDays;
     private Instant createdAt;
     private Instant updatedAt;
 }

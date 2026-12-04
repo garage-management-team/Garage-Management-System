@@ -3,6 +3,7 @@ package com.gms.customer_backend.vehicle.dto;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;
@@ -37,4 +38,10 @@ public class VehicleCreateRequest {
 
     @Size(max = 50)
     private String color;
+
+    @NotNull(message = "Service interval is required")
+    @Min(value = 1, message = "Service interval must be at least 1 day")
+    @Max(value = 3650, message = "Service interval cannot exceed 10 years")
+    private Integer serviceIntervalDays;
+
 }

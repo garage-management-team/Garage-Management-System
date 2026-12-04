@@ -135,6 +135,12 @@
   border-left: 1px solid #edf0f4;
 }
 
+.vehicle-service-interval {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f4;
+}
+
 .vehicle-detail-label {
   color: #929baa;
   font-size: 10px;

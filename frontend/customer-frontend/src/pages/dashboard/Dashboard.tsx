@@ -12,6 +12,7 @@ import {
   Tag,
   Empty,
   Table,
+  Alert,
 } from 'antd';
 
 import type { ColumnsType } from 'antd/es/table';
@@ -35,10 +36,12 @@ import utc from 'dayjs/plugin/utc';
 import { getMyVehicles } from '../../services/vehicleService';
 import { getActiveServices } from '../../services/serviceService';
 import { getMyBookings } from '../../services/bookingService';
+import { getUpcomingServices } from '../../services/bookingService';
 
 import { useNotifications } from '../../context/NotificationContext';
 
 import type { BookingResponse } from '../../types/booking.types';
+import type { UpcomingServiceResponse } from '../../types/booking.types';
 import type { VehicleResponse } from '../../types/vehicle.types';
 import type { CustomerNotification } from '../../types/notification.types';
 
@@ -56,6 +59,9 @@ function Dashboard() {
 
   const [vehicles, setVehicles] = useState<VehicleResponse[]>([]);
   const [bookings, setBookings] = useState<BookingResponse[]>([]);
+  const [upcomingServices, setUpcomingServices] = useState<UpcomingServiceResponse[]>([]);
+  const [upcomingServicesLoading, setUpcomingServicesLoading] = useState(true);
+  const [upcomingServicesError, setUpcomingServicesError] = useState<string | null>(null);
   const [serviceCount, setServiceCount] = useState(0);
 
   const [loading, setLoading] = useState(true);
@@ -110,6 +116,26 @@ function Dashboard() {
 
     fetchDashboardData();
 
+  }, []);
+
+  useEffect(() => {
+    const fetchUpcomingServices = async () => {
+      try {
+        setUpcomingServicesLoading(true);
+        const response = await getUpcomingServices();
+        setUpcomingServices(response.data || []);
+      } catch (error) {
+        setUpcomingServicesError(
+          error instanceof Error
+            ? error.message
+            : 'Failed to load upcoming services'
+        );
+      } finally {
+        setUpcomingServicesLoading(false);
+      }
+    };
+
+    fetchUpcomingServices();
   }, []);
 
   // =====================================
@@ -208,18 +234,6 @@ function Dashboard() {
   // =====================================
   // NEXT SCHEDULED SERVICE
   // =====================================
-
-  const nextService = upcomingBookings[0];
-
-  const nextServiceVehicle = nextService
-    ? getVehicle(nextService.vehicleId)
-    : undefined;
-
-  const daysUntilService = nextService
-    ? dayjs(nextService.bookingDate)
-        .startOf('day')
-        .diff(dayjs().startOf('day'), 'day')
-    : null;
 
 // =====================================
 // RECENT NOTIFICATIONS
@@ -705,9 +719,7 @@ const recentNotifications = useMemo(() => {
 
                   <ClockCircleOutlined />
 
-                  <span>
-                    Next Service Soon
-                  </span>
+                  <span>Upcoming Vehicle Services</span>
 
                 </div>
 
@@ -715,70 +727,61 @@ const recentNotifications = useMemo(() => {
 
             >
 
-              {nextService ? (
-
-                <div className="next-service-content">
-
-                  <div className="next-service-icon">
-                    <CarOutlined />
-                  </div>
-
-                  <div className="next-service-details">
-
-                    <Title level={5}>
-
-                      {nextServiceVehicle
-                        ? `${nextServiceVehicle.brand} ${nextServiceVehicle.model}`
-                        : 'Your Vehicle'}
-
-                    </Title>
-
-                    <Text type="secondary">
-
-                      {nextServiceVehicle?.registrationNumber ||
-                        'Vehicle registration unavailable'}
-
-                    </Text>
-
-                    <div className="next-service-date">
-
-                      <CalendarOutlined />
-
-                      {dayjs(nextService.bookingDate).format(
-                        'DD MMM YYYY'
-                      )}
-
-                    </div>
-
-                    <Text>
-                      <ToolOutlined /> {nextService.serviceName}
-                    </Text>
-
-                    <div>
-
-                      <Tag color="orange">
-
-                        {daysUntilService === 0
-                          ? 'Today'
-                          : daysUntilService === 1
-                            ? 'Tomorrow'
-                            : `${daysUntilService} Days Remaining`}
-
-                      </Tag>
-
-                    </div>
-
-                  </div>
-
+              {upcomingServicesLoading ? (
+                <div className="upcoming-services-loading">
+                  <Spin />
+                  <Text type="secondary">Loading upcoming services...</Text>
                 </div>
-
-              ) : (
-
+              ) : upcomingServicesError ? (
+                <Alert
+                  type="error"
+                  showIcon
+                  message="Unable to load upcoming services"
+                  description={upcomingServicesError}
+                />
+              ) : upcomingServices.length === 0 ? (
                 <Empty
                   image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description="No upcoming service scheduled"
+                  description="No upcoming services"
                 />
+              ) : (
+                <div className="upcoming-service-list">
+                  {upcomingServices.map((service) => (
+                    <div
+                      className="upcoming-service-item"
+                      key={service.bookingId}
+                    >
+                      <div className="upcoming-service-heading">
+                        <div className="next-service-icon">
+                          <CarOutlined />
+                        </div>
+                        <div className="upcoming-service-vehicle">
+                          <Title level={5}>
+                            {service.brand} {service.model}
+                          </Title>
+                          <Text type="secondary">
+                            Registration: {service.registrationNumber}
+                          </Text>
+                        </div>
+                      </div>
 
+                      <Text>
+                        <ToolOutlined /> {service.serviceName}
+                      </Text>
+                      <div className="next-service-date">
+                        <CalendarOutlined />
+                        Booking Date: {dayjs(service.bookingDate).format('DD MMM YYYY')}
+                      </div>
+                      <div className="next-service-date">
+                        <CalendarOutlined />
+                        Next Service: {dayjs(service.nextServiceDate).format('DD MMM YYYY')}
+                      </div>
+                      <Tag color="orange">
+                        {service.daysUntilService} {service.daysUntilService === 1 ? 'Day' : 'Days'} Remaining
+                      </Tag>
+                    </div>
+                  ))}
+                </div>
               )}
 
             </Card>

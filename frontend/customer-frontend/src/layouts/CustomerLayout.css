@@ -5,12 +5,18 @@
 ===================================== */
 
 .customer-layout {
-    min-height: 100vh;
+    height: 100vh;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
     background: #f5f7fb;
 }
 
 .customer-main-layout {
-    min-height: 100vh;
+    height: 100vh;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
     background: #f5f7fb;
 }
 
@@ -20,8 +26,11 @@
 
 .customer-sidebar {
     background: #071629 !important;
-    min-height: 100vh;
+    height: 100vh;
+    min-height: 0;
+    flex-shrink: 0;
     position: relative;
+    overflow: hidden;
     box-shadow: 2px 0 10px rgba(0, 0, 0, 0.04);
 }
 
@@ -29,6 +38,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+    overflow: hidden;
 }
 
 /* =====================================
@@ -118,7 +128,10 @@
     background: #071629 !important;
     border-inline-end: none !important;
     padding: 5px 9px;
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .customer-sidebar .ant-menu-item-group-title {
@@ -236,6 +249,7 @@
 
 .customer-header {
     height: 76px !important;
+    flex: 0 0 76px;
     line-height: normal !important;
     background: #ffffff !important;
     padding: 0 28px !important;
@@ -368,9 +382,15 @@
 ===================================== */
 
 .customer-content {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    min-width: 0;
     padding: 25px 28px;
     background: #f5f7fb;
-    min-height: calc(100vh - 76px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
 }
 
 /* =====================================
@@ -425,6 +445,7 @@
 
     .customer-header {
         height: 65px !important;
+        flex-basis: 65px;
     }
 
     .header-page-info .ant-breadcrumb {

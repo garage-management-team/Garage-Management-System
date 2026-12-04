@@ -141,6 +141,7 @@ function Vehicles() {
       manufactureYear: vehicle.manufactureYear,
       vehicleType: vehicle.vehicleType,
       color: vehicle.color,
+      serviceIntervalDays: vehicle.serviceIntervalDays ?? undefined,
     });
 
     setIsModalOpen(true);
@@ -362,6 +363,20 @@ function Vehicles() {
 
                     </div>
 
+                    <div className="vehicle-service-interval">
+
+                      <Text className="vehicle-detail-label">
+                        SERVICE INTERVAL
+                      </Text>
+
+                      <Text className="vehicle-detail-value">
+                        {vehicle.serviceIntervalDays
+                          ? `${vehicle.serviceIntervalDays} Days`
+                          : 'Not set'}
+                      </Text>
+
+                    </div>
+
                   </div>
 
                   {/* Edit and Delete Buttons */}
@@ -507,6 +522,38 @@ function Vehicles() {
               placeholder="Example: 2022"
               min={1886}
               max={2100}
+              style={{ width: '100%' }}
+            />
+
+          </Form.Item>
+
+          {/* Service Interval */}
+
+          <Form.Item
+            label="Service Interval (Days)"
+            name="serviceIntervalDays"
+            rules={[
+              {
+                required: true,
+                message: 'Enter the service interval in days',
+              },
+              {
+                validator: (_, value) =>
+                  Number.isInteger(value) && value > 0
+                    ? Promise.resolve()
+                    : Promise.reject(
+                        new Error('Service interval must be a positive whole number')
+                      ),
+              },
+            ]}
+          >
+
+            <InputNumber
+              placeholder="Example: 90"
+              min={1}
+              max={3650}
+              precision={0}
+              step={1}
               style={{ width: '100%' }}
             />
 
