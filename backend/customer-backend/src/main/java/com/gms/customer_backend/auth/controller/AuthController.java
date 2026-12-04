@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 
+import org.springframework.web.bind.annotation.CookieValue;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -58,11 +60,25 @@ public class AuthController {
 
         CustomerLoginResult result = authService.loginCustomer(request);
 
-        ResponseCookie cookie = ResponseCookie.from("ACCESS_TOKEN", result.getToken())
+        // Access token cookie
+        ResponseCookie accessCookie = ResponseCookie.from(
+                        "ACCESS_TOKEN",
+                        result.getAccessToken())
                 .httpOnly(true)
-                .secure(false) // false for local HTTP development
+                .secure(false) // true in production with HTTPS
                 .path("/")
-                .maxAge(86400)
+                .maxAge(900)
+                .sameSite("Lax")
+                .build();
+
+        // Refresh token cookie
+        ResponseCookie refreshCookie = ResponseCookie.from(
+                        "REFRESH_TOKEN",
+                        result.getRefreshToken())
+                .httpOnly(true)
+                .secure(false) // true in production with HTTPS
+                .path("/api/auth")
+                .maxAge(604800)
                 .sameSite("Lax")
                 .build();
 
@@ -73,16 +89,38 @@ public class AuthController {
         );
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
                 .body(response);
     }
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse<Void>> logoutCustomer() {
+    public ResponseEntity<ApiResponse<Void>> logoutCustomer(
+            @CookieValue(
+                    value = "REFRESH_TOKEN",
+                    required = false
+            ) String refreshToken) {
 
-        ResponseCookie cookie = ResponseCookie.from("ACCESS_TOKEN", "")
+        // Revoke refresh token if available
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            authService.logoutCustomer(refreshToken);
+        }
+
+        // Clear access token cookie
+        ResponseCookie accessCookie = ResponseCookie.from(
+                        "ACCESS_TOKEN", "")
                 .httpOnly(true)
                 .secure(false)
                 .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+
+        // Clear refresh token cookie
+        ResponseCookie refreshCookie = ResponseCookie.from(
+                        "REFRESH_TOKEN", "")
+                .httpOnly(true)
+                .secure(false)
+                .path("/api/auth")
                 .maxAge(0)
                 .sameSite("Lax")
                 .build();
@@ -94,7 +132,81 @@ public class AuthController {
         );
 
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
                 .body(response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<CustomerLoginResponse>> refresh(
+            @CookieValue(
+                    value = "REFRESH_TOKEN",
+                    required = false
+            ) String refreshToken) {
+
+        if (refreshToken == null || refreshToken.isBlank()) {
+
+            ApiResponse<CustomerLoginResponse> response =
+                    new ApiResponse<>(
+                            false,
+                            "Refresh token is missing",
+                            null
+                    );
+
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(response);
+        }
+
+        try {
+
+            CustomerLoginResult result =
+                    authService.refreshCustomerSession(refreshToken);
+
+            // New access token cookie
+            ResponseCookie accessCookie = ResponseCookie.from(
+                            "ACCESS_TOKEN",
+                            result.getAccessToken())
+                    .httpOnly(true)
+                    .secure(false)
+                    .path("/")
+                    .maxAge(900)
+                    .sameSite("Lax")
+                    .build();
+
+            // New refresh token cookie
+            ResponseCookie refreshCookie = ResponseCookie.from(
+                            "REFRESH_TOKEN",
+                            result.getRefreshToken())
+                    .httpOnly(true)
+                    .secure(false)
+                    .path("/api/auth")
+                    .maxAge(604800)
+                    .sameSite("Lax")
+                    .build();
+
+            ApiResponse<CustomerLoginResponse> response =
+                    new ApiResponse<>(
+                            true,
+                            "Token refreshed successfully",
+                            result.getCustomer()
+                    );
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                    .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                    .body(response);
+
+        } catch (IllegalArgumentException e) {
+
+            ApiResponse<CustomerLoginResponse> response =
+                    new ApiResponse<>(
+                            false,
+                            "Invalid or expired refresh token. Please log in again.",
+                            null
+                    );
+
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(response);
+        }
     }
 }
