@@ -331,6 +331,69 @@ public class ServiceSlotService {
         serviceSlotRepository.save(slot);
     }
 
+    @Transactional
+    public void activateServiceSlot(UUID slotId) {
+
+        // 1. Find the service slot
+        ServiceSlot slot = serviceSlotRepository.findById(slotId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Service slot not found"));
+
+        // 2. Check whether the slot is already active
+        if (slot.isActive()) {
+            throw new IllegalArgumentException(
+                    "Service slot is already active");
+        }
+
+        // 3. Check whether the service type is active
+        if (!slot.getServiceType().isActive()) {
+            throw new IllegalArgumentException(
+                    "Cannot activate a slot for an inactive service type");
+        }
+
+        // 4. Validate that the slot is not in the past
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Colombo"));
+        LocalTime currentTime = LocalTime.now(ZoneId.of("Asia/Colombo"));
+
+        if (slot.getSlotDate().isBefore(today)
+                || (slot.getSlotDate().isEqual(today)
+                && slot.getStartTime().isBefore(currentTime))) {
+
+            throw new IllegalArgumentException(
+                    "Cannot activate a service slot in the past");
+        }
+
+        // 5. Check existing bookings against capacity
+        long bookedVehicles = getBookedVehicles(slotId);
+
+        if (slot.getVehicleCapacity() < bookedVehicles) {
+            throw new IllegalArgumentException(
+                    "Vehicle capacity cannot be less than existing bookings");
+        }
+
+        // 6. Check for overlapping active slots
+        boolean slotOverlaps =
+                serviceSlotRepository
+                        .existsBySlotDateAndActiveTrueAndStartTimeLessThanAndEndTimeGreaterThanAndSlotIdNot(
+                                slot.getSlotDate(),
+                                slot.getEndTime(),
+                                slot.getStartTime(),
+                                slotId
+                        );
+
+        if (slotOverlaps) {
+            throw new IllegalArgumentException(
+                    "Another active slot already exists during the selected time");
+        }
+
+        // 7. Activate the service slot
+        slot.setActive(true);
+        slot.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+
+        // 8. Save the updated slot
+        serviceSlotRepository.save(slot);
+    }
+
     @Transactional(readOnly = true)
     public List<ServiceSlotResponse> getAvailableServiceSlots(
             UUID serviceTypeId,

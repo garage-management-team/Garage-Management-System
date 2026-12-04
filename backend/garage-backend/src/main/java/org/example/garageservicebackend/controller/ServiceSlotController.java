@@ -82,6 +82,15 @@ public class ServiceSlotController {
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("/{slotId}/activate")
+    public ResponseEntity<Void> activateServiceSlot(
+            @PathVariable UUID slotId) {
+
+        serviceSlotService.activateServiceSlot(slotId);
+
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/available")
     public ResponseEntity<List<ServiceSlotResponse>> getAvailableServiceSlots(
             @RequestParam UUID serviceTypeId,
