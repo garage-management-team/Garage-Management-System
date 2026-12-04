@@ -32,6 +32,8 @@ import {
 
 import type { MenuProps } from 'antd';
 import type {CustomerProfile} from '../types/customer.types';
+import { logoutCustomer } from '../services/authService';
+import { useAuth } from '../context/AuthContext';
 import './CustomerLayout.css';
 
 const { Sider, Header, Content } = Layout;
@@ -41,6 +43,7 @@ function CustomerLayout() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const { logout } = useAuth();
 
   const [collapsed, setCollapsed] = useState(false);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
@@ -145,10 +148,21 @@ function CustomerLayout() {
       navigate(key);
   };
 
-  // Logout
-  const handleLogout = () => {
-    navigate('/login');
-  };
+const handleLogout = async () => {
+
+  try {
+
+    await logout();
+
+    navigate('/login', { replace: true });
+
+  } catch (error) {
+
+    console.error('Logout failed:', error);
+
+  }
+
+};
 
   // Profile dropdown
   const profileItems: MenuProps['items'] = [
