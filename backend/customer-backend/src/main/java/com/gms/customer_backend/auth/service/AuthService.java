@@ -16,6 +16,8 @@ import com.gms.customer_backend.auth.service.JwtService;
 import lombok.RequiredArgsConstructor;
 import com.gms.customer_backend.auth.dto.CustomerLoginResult;
 
+import com.gms.customer_backend.auth.dto.RefreshTokenRotationResult;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -23,6 +25,7 @@ public class AuthService {
     private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public Customer registerCustomer(CustomerRegistrationRequest request) {
 
@@ -54,7 +57,7 @@ public class AuthService {
 
         Customer customer = customerRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Invalid email or password"));
+                        new InvalidCredentialsException("Invalid email or password"));
 
         if (!passwordEncoder.matches(
                 request.getPassword(),
@@ -63,8 +66,11 @@ public class AuthService {
             throw new InvalidCredentialsException("Invalid email or password");
         }
 
-        // Generate JWT
-        String token = jwtService.generateToken(customer);
+        // Generate access token
+        String accessToken = jwtService.generateToken(customer);
+
+        // Generate refresh token
+        String refreshToken = refreshTokenService.createRefreshToken(customer);
 
         // Create customer response
         CustomerLoginResponse customerResponse = new CustomerLoginResponse(
@@ -73,7 +79,41 @@ public class AuthService {
                 customer.getEmail()
         );
 
-        // Return customer details and token internally
-        return new CustomerLoginResult(customerResponse, token);
+        // Return both tokens internally
+        return new CustomerLoginResult(
+                customerResponse,
+                accessToken,
+                refreshToken
+        );
     }
+    public CustomerLoginResult refreshCustomerSession(String rawRefreshToken) {
+
+        // Rotate the refresh token
+        RefreshTokenRotationResult result =
+                refreshTokenService.rotateRefreshToken(rawRefreshToken);
+
+        Customer customer = result.customer();
+
+        // Generate a new access token
+        String newAccessToken = jwtService.generateToken(customer);
+
+        // Create customer response
+        CustomerLoginResponse customerResponse = new CustomerLoginResponse(
+                customer.getFirstName(),
+                customer.getLastName(),
+                customer.getEmail()
+        );
+
+        // Return both new tokens internally
+        return new CustomerLoginResult(
+                customerResponse,
+                newAccessToken,
+                result.refreshToken()
+        );
+    }
+
+    public void logoutCustomer(String refreshToken) {
+        refreshTokenService.revokeToken(refreshToken);
+    }
+
 }

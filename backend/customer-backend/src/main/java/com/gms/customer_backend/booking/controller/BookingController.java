@@ -2,6 +2,7 @@ package com.gms.customer_backend.booking.controller;
 
 import com.gms.customer_backend.booking.dto.request.AvailableSlotRequest;
 import com.gms.customer_backend.booking.dto.response.AvailableSlotResponse;
+import com.gms.customer_backend.booking.dto.response.UpcomingServiceResponse;
 import com.gms.customer_backend.booking.service.BookingService;
 import com.gms.customer_backend.common.response.ApiResponse;
 import com.gms.customer_backend.booking.dto.response.GarageServiceResponse;
@@ -99,6 +100,25 @@ public class BookingController {
                 )
         );
 
+    }
+
+    // Get upcoming vehicle services for Dashboard
+    @GetMapping("/upcoming-services")
+    public ResponseEntity<ApiResponse<List<UpcomingServiceResponse>>> getUpcomingServices(
+            @AuthenticationPrincipal String customerId) {
+
+        List<UpcomingServiceResponse> services =
+                bookingService.getUpcomingServices(
+                        UUID.fromString(customerId)
+                );
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        "Upcoming vehicle services retrieved successfully",
+                        services
+                )
+        );
     }
 
 }

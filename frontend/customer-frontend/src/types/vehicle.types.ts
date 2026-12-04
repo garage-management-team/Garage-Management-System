@@ -5,6 +5,7 @@ export interface VehicleCreateRequest {
   manufactureYear: number;
   vehicleType: string;
   color?: string;
+  serviceIntervalDays: number;
 }
 
 export interface VehicleUpdateRequest {
@@ -13,6 +14,7 @@ export interface VehicleUpdateRequest {
   manufactureYear: number;
   vehicleType: string;
   color?: string;
+  serviceIntervalDays: number;
 }
 
 export interface VehicleResponse {
@@ -23,4 +25,5 @@ export interface VehicleResponse {
   manufactureYear: number;
   vehicleType: string;
   color: string | null;
+  serviceIntervalDays: number | null;
 }

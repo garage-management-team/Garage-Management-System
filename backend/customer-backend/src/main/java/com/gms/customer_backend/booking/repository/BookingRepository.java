@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.LocalDate;
 
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, UUID> {
@@ -27,9 +28,23 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             BookingStatus status
     );
 
+    List<Booking> findAllByVehicle_VehicleIdAndStatus(
+            UUID vehicleId,
+            BookingStatus status
+    );
+
     // Check whether a booking belongs to a customer
     boolean existsByBookingIdAndCustomer_CustomerId(
             UUID bookingId,
             UUID customerId
+    );
+
+    // Get accepted bookings with upcoming service dates
+    List<Booking>
+    findAllByCustomer_CustomerIdAndStatusAndNextServiceDateBetweenOrderByNextServiceDateAsc(
+            UUID customerId,
+            BookingStatus status,
+            LocalDate startDate,
+            LocalDate endDate
     );
 }

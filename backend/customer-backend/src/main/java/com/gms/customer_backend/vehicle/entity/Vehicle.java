@@ -45,6 +45,9 @@ public class Vehicle {
     @Column(name = "color", length = 50)
     private String color;
 
+    @Column(name = "service_interval_days")
+    private Integer serviceIntervalDays;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

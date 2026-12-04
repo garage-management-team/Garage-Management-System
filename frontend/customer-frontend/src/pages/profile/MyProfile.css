@@ -1,0 +1,177 @@
+/* PAGE */
+
+.my-profile-page {
+  padding: 24px;
+  min-height: 100%;
+  background: #f4f6fa;
+}
+
+/* PAGE HEADER */
+
+.profile-page-header {
+  margin-bottom: 24px;
+}
+
+.profile-page-header h3 {
+  margin-bottom: 5px;
+  color: #071629;
+}
+
+/* PROFILE SUMMARY */
+
+.profile-summary-card {
+  margin-bottom: 28px;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #ffffff 70%, #eaf5ff);
+  box-shadow: 0 4px 15px rgba(7, 22, 41, 0.06);
+}
+
+.profile-summary-card .ant-card-body {
+  padding: 30px;
+}
+
+.profile-avatar {
+  color: #0756a5;
+  background: #dceeff;
+  border: 5px solid #eaf5ff;
+}
+
+.profile-customer-name {
+  margin-bottom: 10px !important;
+  color: #071629 !important;
+}
+
+.profile-email {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: #64748b;
+  font-size: 15px;
+}
+
+.profile-email .anticon {
+  color: #0756a5;
+  font-size: 17px;
+}
+
+.customer-account-tag {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.profile-edit-button {
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 8px;
+  background: #0866d9;
+  font-weight: 600;
+}
+
+/* PERSONAL INFORMATION */
+
+.personal-information-card {
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(7, 22, 41, 0.06);
+}
+
+.personal-information-card .ant-card-body {
+  padding: 28px;
+}
+
+.profile-section-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.profile-section-title .anticon {
+  color: #0866d9;
+  font-size: 24px;
+}
+
+.profile-section-title h4 {
+  margin: 0;
+  color: #071629;
+}
+
+/* FORM */
+
+.personal-information-card .ant-form-item-label label {
+  color: #334155;
+  font-weight: 600;
+}
+
+.personal-information-card .ant-input-affix-wrapper {
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+.personal-information-card .ant-input-affix-wrapper-disabled {
+  background: #f8fafc;
+  cursor: default;
+}
+
+.personal-information-card .ant-input-prefix {
+  margin-right: 10px;
+  color: #0866d9;
+}
+
+/* ACTION BUTTONS */
+
+.profile-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #edf1f5;
+}
+
+.profile-form-actions button {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+/* LOADING AND ERROR */
+
+.profile-loading,
+.profile-error {
+  display: flex;
+  min-height: 400px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .my-profile-page {
+    padding: 15px;
+  }
+
+  .profile-summary-card .ant-card-body,
+  .personal-information-card .ant-card-body {
+    padding: 20px;
+  }
+
+  .profile-edit-button {
+    width: 100%;
+  }
+
+  .profile-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .profile-form-actions button {
+    width: 100%;
+  }
+}

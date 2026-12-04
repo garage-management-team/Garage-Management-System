@@ -50,6 +50,10 @@ public class Booking {
     @Column(name = "booking_date", nullable = false)
     private LocalDate bookingDate;
 
+    // Next service date calculated after acceptance
+    @Column(name = "next_service_date")
+    private LocalDate nextServiceDate;
+
     @Column(name = "start_time", nullable = false)
     private LocalTime startTime;
 

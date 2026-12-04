@@ -56,6 +56,7 @@ public class CustomerService {
         customer.setFirstName(request.getFirstName().trim());
         customer.setLastName(request.getLastName().trim());
         customer.setPhone(request.getPhone().trim());
+        customer.setEmail(request.getEmail());
 
         Customer updatedCustomer = customerRepository.save(customer);
 

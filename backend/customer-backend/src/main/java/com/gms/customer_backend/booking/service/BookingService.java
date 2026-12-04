@@ -18,12 +18,13 @@ import com.gms.customer_backend.booking.grpc.GarageAvailabilityGrpcClient;
 import com.gms.customer_backend.booking.dto.response.GarageServiceResponse;
 import com.gms.customer_backend.booking.grpc.GarageServicesGrpcClient;
 import lombok.RequiredArgsConstructor;
-
+import com.gms.customer_backend.booking.dto.response.UpcomingServiceResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import java.time.temporal.ChronoUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -154,6 +155,7 @@ public class BookingService {
                 booking.getServiceName(),
                 booking.getGarageSlotId(),
                 booking.getBookingDate(),
+                booking.getNextServiceDate(),
                 booking.getStartTime(),
                 booking.getEndTime(),
                 booking.getStatus(),
@@ -259,11 +261,34 @@ public class BookingService {
         // 4. Update booking status
         booking.setStatus(customerStatus);
 
-        // 5. Update rejection reason
-        if (customerStatus == BookingStatus.REJECT) {
-            booking.setRejectionReason(event.rejectionReason());
-        } else {
+
+        // 5. Calculate or clear next service date
+        if (customerStatus == BookingStatus.ACCEPT) {
+
+            Vehicle vehicle = booking.getVehicle();
+
+            Integer intervalDays = vehicle.getServiceIntervalDays();
+
+            if (intervalDays == null || intervalDays <= 0) {
+                throw new IllegalStateException(
+                        "Service interval is not configured for vehicle: "
+                                + vehicle.getVehicleId()
+                );
+            }
+
+            LocalDate nextServiceDate =
+                    booking.getBookingDate().plusDays(intervalDays);
+
+            booking.setNextServiceDate(nextServiceDate);
+
             booking.setRejectionReason(null);
+
+        } else if (customerStatus == BookingStatus.REJECT) {
+
+            // If previously accepted, remove the calculated date
+            booking.setNextServiceDate(null);
+
+            booking.setRejectionReason(event.rejectionReason());
         }
 
         // 6. Save updated booking
@@ -287,6 +312,66 @@ public class BookingService {
         return bookings.stream()
                 .map(this::mapToResponse)
                 .toList();
+    }
+
+    // Get upcoming vehicle services for Dashboard
+    @Transactional(readOnly = true)
+    public List<UpcomingServiceResponse> getUpcomingServices(UUID customerId) {
+
+        LocalDate today = LocalDate.now();
+
+        LocalDate reminderEndDate = today.plusDays(7);
+
+        List<Booking> bookings =
+                bookingRepository
+                        .findAllByCustomer_CustomerIdAndStatusAndNextServiceDateBetweenOrderByNextServiceDateAsc(
+                                customerId,
+                                BookingStatus.ACCEPT,
+                                today,
+                                reminderEndDate
+                        );
+
+        return bookings.stream()
+                .map(booking -> {
+
+                    Vehicle vehicle = booking.getVehicle();
+
+                    return new UpcomingServiceResponse(
+                            booking.getBookingId(),
+                            vehicle.getVehicleId(),
+                            vehicle.getRegistrationNumber(),
+                            vehicle.getBrand(),
+                            vehicle.getModel(),
+                            booking.getServiceName(),
+                            booking.getBookingDate(),
+                            booking.getNextServiceDate(),
+                            ChronoUnit.DAYS.between(
+                                    today,
+                                    booking.getNextServiceDate()
+                            )
+                    );
+                })
+                .toList();
+    }
+
+    @Transactional
+    public void recalculateNextServiceDatesForVehicle(
+            UUID vehicleId,
+            Integer serviceIntervalDays
+    ) {
+        List<Booking> acceptedBookings =
+                bookingRepository.findAllByVehicle_VehicleIdAndStatus(
+                        vehicleId,
+                        BookingStatus.ACCEPT
+                );
+
+        acceptedBookings.forEach(booking ->
+                booking.setNextServiceDate(
+                        booking.getBookingDate().plusDays(serviceIntervalDays)
+                )
+        );
+
+        bookingRepository.saveAll(acceptedBookings);
     }
 
 

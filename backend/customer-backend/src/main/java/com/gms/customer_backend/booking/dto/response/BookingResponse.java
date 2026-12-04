@@ -27,6 +27,8 @@ public class BookingResponse {
 
     private LocalDate bookingDate;
 
+    private LocalDate nextServiceDate;
+
     private LocalTime startTime;
 
     private LocalTime endTime;

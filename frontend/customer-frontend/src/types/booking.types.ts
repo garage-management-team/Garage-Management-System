@@ -40,3 +40,15 @@ export interface BookingResponse {
     createdAt: string;
     updatedAt: string;
 }
+
+export interface UpcomingServiceResponse {
+    bookingId: string;
+    vehicleId: string;
+    registrationNumber: string;
+    brand: string;
+    model: string;
+    serviceName: string;
+    bookingDate: string;
+    nextServiceDate: string;
+    daysUntilService: number;
+}

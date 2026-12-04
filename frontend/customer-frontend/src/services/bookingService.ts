@@ -5,6 +5,7 @@ import type {
     AvailableSlotResponse,
     BookingCreateRequest,
     BookingResponse,
+    UpcomingServiceResponse,
 } from '../types/booking.types';
 
 import type { ApiResponse } from '../types/service.types';
@@ -34,5 +35,11 @@ export const createBooking = async (
 // Get bookings belonging to the logged-in customer
 export const getMyBookings = async (): Promise<ApiResponse<BookingResponse[]>> => {
     const response = await api.get('/bookings');
+    return response.data;
+};
+
+// Get accepted bookings with an upcoming service date
+export const getUpcomingServices = async (): Promise<ApiResponse<UpcomingServiceResponse[]>> => {
+    const response = await api.get('/bookings/upcoming-services');
     return response.data;
 };

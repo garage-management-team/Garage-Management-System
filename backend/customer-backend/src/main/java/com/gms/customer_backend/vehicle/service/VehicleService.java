@@ -8,7 +8,9 @@ import com.gms.customer_backend.vehicle.entity.Vehicle;
 import com.gms.customer_backend.vehicle.repository.VehicleRepository;
 import com.gms.customer_backend.common.exception.VehicleNotFoundException;
 import com.gms.customer_backend.vehicle.dto.VehicleUpdateRequest;
+import com.gms.customer_backend.booking.service.BookingService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.AllArgsConstructor;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +21,7 @@ public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
     private final CustomerService customerService;
+    private final BookingService bookingService;
 
     // Add new vehicle
     public VehicleResponse addVehicle(VehicleCreateRequest request) {
@@ -43,7 +46,7 @@ public class VehicleService {
         vehicle.setManufactureYear(request.getManufactureYear());
         vehicle.setVehicleType(request.getVehicleType());
         vehicle.setColor(request.getColor());
-
+        vehicle.setServiceIntervalDays(request.getServiceIntervalDays());
         Vehicle savedVehicle = vehicleRepository.save(vehicle);
 
         return mapToResponse(savedVehicle);
@@ -92,11 +95,13 @@ public class VehicleService {
                 vehicle.getManufactureYear(),
                 vehicle.getVehicleType(),
                 vehicle.getColor(),
+                vehicle.getServiceIntervalDays(),
                 vehicle.getCreatedAt(),
                 vehicle.getUpdatedAt()
         );
     }
 
+    @Transactional
     public VehicleResponse updateVehicle(
             UUID vehicleId,
             VehicleUpdateRequest request) {
@@ -117,8 +122,13 @@ public class VehicleService {
         vehicle.setManufactureYear(request.getManufactureYear());
         vehicle.setVehicleType(request.getVehicleType());
         vehicle.setColor(request.getColor());
+        vehicle.setServiceIntervalDays(request.getServiceIntervalDays());
 
         Vehicle updatedVehicle = vehicleRepository.save(vehicle);
+        bookingService.recalculateNextServiceDatesForVehicle(
+                vehicleId,
+                request.getServiceIntervalDays()
+        );
 
         return mapToResponse(updatedVehicle);
     }

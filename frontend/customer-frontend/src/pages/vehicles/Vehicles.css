@@ -1,0 +1,222 @@
+/* Main page */
+.vehicles-page {
+  min-height: 100vh;
+  padding: 24px;
+  background: #f4f6fa;
+}
+
+/* Header */
+.vehicles-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.vehicles-header h2 {
+  margin-bottom: 5px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #172033;
+}
+
+/* Add vehicle button */
+.add-vehicle-btn {
+  height: 42px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+/* Vehicle list */
+.vehicle-list {
+  margin-top: 10px;
+}
+
+/* Vehicle card */
+.vehicle-card {
+  height: 100%;
+  border-radius: 17px;
+  overflow: hidden;
+  border: 1px solid #e8edf4;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(20, 40, 80, 0.05);
+  transition: all 0.3s ease;
+}
+
+.vehicle-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(20, 40, 80, 0.10);
+}
+
+.vehicle-card .ant-card-body {
+  padding: 20px 20px 0;
+}
+
+/* Top section */
+.vehicle-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+/* Vehicle icon */
+.vehicle-icon-box {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf4ff;
+  border: 1px solid #d8e5fa;
+  border-radius: 13px;
+  color: #2563eb;
+  font-size: 24px;
+}
+
+.vehicle-menu-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  color: #64748b;
+}
+
+/* Registration */
+.vehicle-registration {
+  margin-bottom: 13px;
+}
+
+.vehicle-registration .ant-tag {
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Vehicle name */
+.vehicle-main-info {
+  margin-bottom: 23px;
+}
+
+.vehicle-main-info h4 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #172033;
+}
+
+.vehicle-main-info .ant-typography-secondary {
+  font-size: 12px;
+}
+
+/* Divider */
+.vehicle-divider {
+  height: 1px;
+  background: #edf0f4;
+  margin-bottom: 17px;
+}
+
+/* Year and color */
+.vehicle-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-bottom: 17px;
+}
+
+.vehicle-details-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vehicle-color-info {
+  padding-left: 17px;
+  border-left: 1px solid #edf0f4;
+}
+
+.vehicle-service-interval {
+  grid-column: 1 / -1;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f4;
+}
+
+.vehicle-detail-label {
+  color: #929baa;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+
+.vehicle-detail-value {
+  color: #263449;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vehicle-color-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-dot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* Bottom actions */
+.vehicle-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #edf0f4;
+  padding: 12px 0;
+}
+
+.vehicle-card-footer .ant-btn {
+  border-radius: 9px;
+}
+
+.vehicle-card-footer .ant-btn-default {
+  color: #475569;
+}
+
+/* Delete dropdown */
+.delete-menu-item {
+  color: #ff4d4f;
+}
+
+/* Empty state */
+.empty-vehicles {
+  padding: 60px 20px;
+  background: #ffffff;
+  border-radius: 15px;
+  border: 1px solid #edf0f4;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .vehicles-page {
+    padding: 16px;
+  }
+
+  .vehicles-header {
+    align-items: flex-start;
+    gap: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .vehicles-header {
+    flex-direction: column;
+  }
+
+  .add-vehicle-btn {
+    width: 100%;
+  }
+}
