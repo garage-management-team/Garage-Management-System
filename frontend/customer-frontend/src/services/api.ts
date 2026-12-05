@@ -1,6 +1,12 @@
 import axios from 'axios';
 
 const API_BASE_URL = 'http://localhost:8081/api';
+const PUBLIC_PATHS = new Set([
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+]);
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -24,9 +30,8 @@ api.interceptors.response.use(
       !originalRequest._retry &&
       !originalRequest.url?.includes('/auth/refresh') &&
       !originalRequest.url?.includes('/auth/login') &&
-      !originalRequest.url?.includes('/auth/logout')&&
+      !originalRequest.url?.includes('/auth/logout') &&
       !originalRequest.url?.includes('/auth/forgot-password') &&
-      !originalRequest.url?.includes('/auth/reset-password')&&
       !originalRequest.url?.includes('/auth/reset-password')
     ) {
       originalRequest._retry = true;
@@ -50,7 +55,7 @@ api.interceptors.response.use(
         return api(originalRequest);
 
       } catch (refreshError) {
-        if (window.location.pathname !== '/login') {
+        if (!PUBLIC_PATHS.has(window.location.pathname)) {
           window.location.assign('/login');
         }
 

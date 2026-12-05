@@ -531,7 +531,43 @@
   margin-bottom: 10px !important;
 }
 
+/* =========================================
+   RESET PASSWORD PAGE
+========================================= */
 
+.reset-success {
+  text-align: center;
+}
+
+.reset-success-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 25px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #e6f7ff;
+  color: #1677ff;
+
+  font-size: 40px;
+}
+
+.reset-success .auth-heading {
+  margin-bottom: 25px;
+}
+
+.reset-action-button {
+  margin-top: 25px;
+  text-decoration: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
 
 
 /* =========================================

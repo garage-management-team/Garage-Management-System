@@ -29,7 +29,10 @@ public interface RefreshTokenRepository
             @Param("tokenHash") String tokenHash
     );
 
-    @Modifying
+    @Modifying(
+            flushAutomatically = true,
+            clearAutomatically = true
+    )
     @Query("""
     UPDATE RefreshToken rt
     SET rt.revoked = true
