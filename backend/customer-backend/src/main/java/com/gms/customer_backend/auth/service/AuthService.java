@@ -8,7 +8,8 @@ import com.gms.customer_backend.customer.entity.Customer;
 import com.gms.customer_backend.customer.repository.CustomerRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import com.gms.customer_backend.auth.service.PasswordResetService;
+import com.gms.customer_backend.auth.service.EmailService;
 import com.gms.customer_backend.common.exception.EmailAlreadyExistsException;
 import com.gms.customer_backend.common.exception.ResourceNotFoundException;
 import com.gms.customer_backend.common.exception.InvalidCredentialsException;
@@ -26,6 +27,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final PasswordResetService passwordResetService;
+    private final EmailService emailService;
 
     public Customer registerCustomer(CustomerRegistrationRequest request) {
 
@@ -114,6 +117,30 @@ public class AuthService {
 
     public void logoutCustomer(String refreshToken) {
         refreshTokenService.revokeToken(refreshToken);
+    }
+
+    public void forgotPassword(String email) {
+
+        String normalizedEmail = email.trim().toLowerCase();
+
+        customerRepository.findByEmail(normalizedEmail)
+                .ifPresent(customer -> {
+
+                    String rawToken =
+                            passwordResetService.createResetToken(customer);
+
+                    emailService.sendPasswordResetEmail(
+                            customer.getEmail(),
+                            customer.getFirstName(),
+                            rawToken
+                    );
+                });
+    }
+
+    public void resetPassword(String token, String newPassword) {
+
+        passwordResetService.resetPassword(token, newPassword);
+
     }
 
 }

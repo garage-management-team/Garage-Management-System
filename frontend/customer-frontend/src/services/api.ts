@@ -24,7 +24,10 @@ api.interceptors.response.use(
       !originalRequest._retry &&
       !originalRequest.url?.includes('/auth/refresh') &&
       !originalRequest.url?.includes('/auth/login') &&
-      !originalRequest.url?.includes('/auth/logout')
+      !originalRequest.url?.includes('/auth/logout')&&
+      !originalRequest.url?.includes('/auth/forgot-password') &&
+      !originalRequest.url?.includes('/auth/reset-password')&&
+      !originalRequest.url?.includes('/auth/reset-password')
     ) {
       originalRequest._retry = true;
 

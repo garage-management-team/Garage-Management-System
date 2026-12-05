@@ -8,7 +8,8 @@ import com.gms.customer_backend.auth.dto.CustomerLoginResponse;
 import com.gms.customer_backend.auth.service.AuthService;
 import com.gms.customer_backend.common.response.ApiResponse;
 import com.gms.customer_backend.customer.entity.Customer;
-
+import com.gms.customer_backend.auth.dto.ForgotPasswordRequest;
+import com.gms.customer_backend.auth.dto.ResetPasswordRequest;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -208,5 +209,38 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(response);
         }
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+
+        authService.forgotPassword(request.getEmail());
+
+        ApiResponse<Void> response = new ApiResponse<>(
+                true,
+                "If the email is registered, a password reset link will be sent.",
+                null
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+
+        authService.resetPassword(
+                request.getToken(),
+                request.getNewPassword()
+        );
+
+        ApiResponse<Void> response = new ApiResponse<>(
+                true,
+                "Password reset successfully",
+                null
+        );
+
+        return ResponseEntity.ok(response);
     }
 }
