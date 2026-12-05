@@ -14,7 +14,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
-
+import java.util.UUID;
 import com.gms.customer_backend.auth.dto.RefreshTokenRotationResult;
 
 @Service
@@ -173,5 +173,12 @@ public class RefreshTokenService {
                 customer,
                 newRawToken
         );
+    }
+
+    @Transactional
+    public void revokeAllCustomerTokens(UUID customerId) {
+
+        refreshTokenRepository.revokeAllByCustomerId(customerId);
+
     }
 }

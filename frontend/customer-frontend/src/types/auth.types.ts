@@ -26,3 +26,9 @@ export interface CustomerLoginResponse {
   email: string;
   phone: string;
 }
+
+
+export interface ChangePasswordRequest {
+    currentPassword: string;
+    newPassword: string;
+}
