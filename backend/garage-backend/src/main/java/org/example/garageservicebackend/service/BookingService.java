@@ -14,6 +14,7 @@ import org.example.garageservicebackend.repository.ServiceSlotRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.example.garageservicebackend.repository.BookingStaffAssignmentRepository;
+import org.example.garageservicebackend.service.CustomerInformationService;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -28,6 +29,7 @@ public class BookingService {
     private final BookingMapper bookingMapper;
     private final BookingEventMapper bookingEventMapper;
     private final BookingStaffAssignmentRepository assignmentRepository;
+    private final CustomerInformationService customerInformationService;
 
     public BookingService(
             BookingRepository bookingRepository,
@@ -35,7 +37,8 @@ public class BookingService {
             BookingEventProducer bookingEventProducer,
             BookingMapper bookingMapper,
             BookingEventMapper bookingEventMapper,
-            BookingStaffAssignmentRepository assignmentRepository
+            BookingStaffAssignmentRepository assignmentRepository,
+            CustomerInformationService customerInformationService
     ) {
         this.bookingRepository = bookingRepository;
         this.serviceSlotRepository = serviceSlotRepository;
@@ -43,6 +46,7 @@ public class BookingService {
         this.bookingMapper = bookingMapper;
         this.bookingEventMapper = bookingEventMapper;
         this.assignmentRepository = assignmentRepository;
+        this.customerInformationService = customerInformationService;
     }
 
     /**
@@ -131,11 +135,33 @@ public class BookingService {
      * Retrieves all bookings.
      */
     @Transactional(readOnly = true)
-    public List<BookingResponseDTO> getAllBookings(BookingStatus status) {
+    public List<BookingResponseDTO> getAllBookings(
+            BookingStatus status,
+            UUID serviceTypeId
+    ) {
+        List<Booking> bookings;
 
-        List<Booking> bookings = (status == null)
-                ? bookingRepository.findAll()
-                : bookingRepository.findByBookingStatus(status);
+        if (status != null && serviceTypeId != null) {
+
+            bookings = bookingRepository
+                    .findByBookingStatusAndSlot_ServiceType_ServiceTypeId(
+                            status,
+                            serviceTypeId
+                    );
+
+        } else if (status != null) {
+
+            bookings = bookingRepository.findByBookingStatus(status);
+
+        } else if (serviceTypeId != null) {
+
+            bookings = bookingRepository
+                    .findBySlot_ServiceType_ServiceTypeId(serviceTypeId);
+
+        } else {
+
+            bookings = bookingRepository.findAll();
+        }
 
         return bookings.stream()
                 .map(bookingMapper::toResponseDTO)
@@ -154,7 +180,19 @@ public class BookingService {
                                 "Booking not found with ID: " + bookingId
                         ));
 
-        return bookingMapper.toResponseDTO(booking);
+        // Get customer and vehicle details through gRPC
+        CustomerInformationService.CustomerVehicleDetailsDTO details =
+                customerInformationService.getCustomerAndVehicleDetails(
+                        booking.getCustomerId(),
+                        booking.getVehicleId()
+                );
+
+        // Use BookingMapper to map the complete booking response
+        return bookingMapper.toResponseDTO(
+                booking,
+                details.customer(),
+                details.vehicle()
+        );
     }
 
     /**
@@ -237,4 +275,6 @@ public class BookingService {
 
         return bookingMapper.toResponseDTO(updatedBooking);
     }
+
+
 }
