@@ -1,3 +1,4 @@
+
 import { Input } from "antd";
 import { Search } from "lucide-react";
 
@@ -8,7 +9,7 @@ function SearchBar({
   onSearch,
 }) {
   return (
-    <div className="w-full sm:w-80 lg:w-180">
+    <div className="w-full min-w-0">
       <Input
         placeholder={placeholder}
         prefix={<Search size={18} className="text-gray-400" />}
@@ -17,7 +18,7 @@ function SearchBar({
         onPressEnter={() => onSearch?.(value)}
         allowClear
         size="large"
-        className="!rounded-lg"
+        className="!rounded-lg w-full"
       />
     </div>
   );

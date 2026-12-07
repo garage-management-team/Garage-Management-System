@@ -1,4 +1,6 @@
-import { Modal } from "antd";
+import { Modal, Input } from "antd";
+
+const { TextArea } = Input;
 
 function ConfirmModal({
   open,
@@ -10,6 +12,13 @@ function ConfirmModal({
   onCancel,
   confirmLoading = false,
   danger = false,
+
+  // Rejection reason input props
+  inputVisible = false,
+  inputValue = "",
+  onInputChange,
+  inputPlaceholder = "Enter reason",
+  inputRequired = false,
 }) {
   return (
     <Modal
@@ -23,12 +32,24 @@ function ConfirmModal({
       okButtonProps={{
         danger: danger,
         className: danger ? "" : "!bg-[#6338D8]",
+        disabled: inputRequired && !inputValue.trim(),
       }}
       centered
     >
-      <p className="text-gray-600">
+      <p className="text-gray-600 mb-4">
         {description}
       </p>
+
+      {inputVisible && (
+        <TextArea
+          value={inputValue}
+          onChange={onInputChange}
+          placeholder={inputPlaceholder}
+          rows={4}
+          maxLength={500}
+          showCount
+        />
+      )}
     </Modal>
   );
 }

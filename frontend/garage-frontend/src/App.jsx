@@ -12,6 +12,7 @@ import ServiceSlots from "./pages/ServiceSlots/ServiceSlots";
 import ServiceStaff from "./pages/ServiceStaff/ServiceStaff";
 import BookingHistory from "./pages/BookingHistory/BookingHistory";
 import Settings from "./pages/Settings/Settings";
+import BookingDetails from "./pages/Bookings/BookingDetails";
 
 function App() {
     return (
@@ -41,6 +42,10 @@ function App() {
                         <Route element={<MainLayout />}>
                             <Route path="/dashboard" element={<Dashboard />} />
                             <Route path="/bookings" element={<Bookings />} />
+                            <Route
+                                path="/bookings/:bookingId"
+                                element={<BookingDetails />}
+                            />
                             <Route path="/service-types" element={<ServiceTypes />} />
                             <Route path="/service-slots" element={<ServiceSlots />} />
                             <Route path="/service-staff" element={<ServiceStaff />} />

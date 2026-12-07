@@ -21,8 +21,10 @@ function SelectedDatePanel({
   onActivate,
   onDeactivate,
 }) {
+  // Active slots only
   const activeSlots = serviceSlots.filter((slot) => slot.active);
 
+  // Capacity Summary
   const totalCapacity = activeSlots.reduce(
     (total, slot) => total + (slot.vehicleCapacity || 0),
     0
@@ -38,6 +40,7 @@ function SelectedDatePanel({
     0
   );
 
+  // Status Styles
   const getStatusStyle = (status) => {
     switch (status) {
       case "AVAILABLE":
@@ -57,9 +60,13 @@ function SelectedDatePanel({
     }
   };
 
+  // Slot Actions
   const renderActions = (slot) => {
-    // Fully Booked: View only
-    if (slot.active && slot.availabilityStatus === "FULLY_BOOKED") {
+    // Fully booked slots can only be viewed
+    if (
+      slot.active &&
+      slot.availabilityStatus === "FULLY_BOOKED"
+    ) {
       return (
         <Button
           size="small"
@@ -97,14 +104,16 @@ function SelectedDatePanel({
   };
 
   return (
-    <Card className="!rounded-2xl !border-violet-100 !shadow-sm h-full">
+    <Card className="h-full !rounded-2xl !border-violet-100 !shadow-sm">
       {/* Date Header */}
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <CalendarDays size={21} className="text-violet-600" />
 
           <h2 className="text-base font-semibold text-gray-900">
-            {dayjs(selectedDate).format("ddd, MMM D, YYYY")}
+            {selectedDate
+              ? dayjs(selectedDate).format("ddd, MMM D, YYYY")
+              : "Select a Date"}
           </h2>
         </div>
 
@@ -182,19 +191,17 @@ function SelectedDatePanel({
               key={slot.slotId}
               className="flex items-center justify-between gap-2 border-b border-violet-100 py-3"
             >
-              {/* Slot Information - Same Column */}
+              {/* Slot Information */}
               <div className="flex min-w-0 flex-1 items-center gap-2">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-50">
                   <Wrench size={19} className="text-violet-600" />
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-1">
-                  {/* Time */}
                   <p className="text-sm font-semibold text-gray-900">
                     {slot.startTime} - {slot.endTime}
                   </p>
 
-                  {/* Service Type */}
                   <p className="truncate text-sm text-gray-600">
                     {slot.serviceTypeName}
                   </p>
@@ -203,7 +210,7 @@ function SelectedDatePanel({
 
               {/* Capacity */}
               <Tag className="!m-0 !rounded-full !px-2 !text-xs">
-                {slot.bookedVehicles} / {slot.vehicleCapacity}
+                {slot.bookedVehicles ?? 0} / {slot.vehicleCapacity ?? 0}
               </Tag>
 
               {/* Actions */}
@@ -224,7 +231,8 @@ function SelectedDatePanel({
           onClick={onAdd}
           className="!h-10 !rounded-xl !border-violet-500 !text-sm !font-semibold !text-violet-600 hover:!bg-violet-50"
         >
-          Add Slot for {dayjs(selectedDate).format("MMM D")}
+          Add Slot for{" "}
+          {selectedDate ? dayjs(selectedDate).format("MMM D") : "Selected Date"}
         </Button>
       </div>
     </Card>
