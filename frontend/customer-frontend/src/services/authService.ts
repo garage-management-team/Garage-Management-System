@@ -3,6 +3,7 @@ import api from './api';
 import type {
   CustomerRegistrationRequest,
   CustomerLoginRequest,
+  ChangePasswordRequest,
 } from '../types/auth.types';
 
 // Customer registration
@@ -31,4 +32,15 @@ export const logoutCustomer = async () => {
 export const refreshCustomerToken = async () => {
   const response = await api.post('/auth/refresh');
   return response.data;
+};
+
+export const changePassword = async (
+    data: ChangePasswordRequest
+) => {
+    const response = await api.post(
+        "/auth/change-password",
+        data
+    );
+
+    return response.data;
 };

@@ -22,12 +22,17 @@ import {
   SaveOutlined,
   CloseOutlined,
   InfoCircleOutlined,
+  LockOutlined,
 } from '@ant-design/icons';
+
+import { useNavigate } from 'react-router-dom';
 
 import {
   getMyProfile,
   updateMyProfile,
 } from '../../services/customerService';
+
+import api from '../../services/api';
 
 import type {
   CustomerProfile,
@@ -38,14 +43,24 @@ import './MyProfile.css';
 
 const { Title, Text } = Typography;
 
+interface ChangePasswordForm {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 function MyProfile() {
   const [form] = Form.useForm();
+  const [passwordForm] = Form.useForm();
+
+  const navigate = useNavigate();
 
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   // =====================================
   // FETCH CUSTOMER PROFILE
@@ -73,6 +88,7 @@ function MyProfile() {
         error.response?.data?.message ||
         'Failed to load customer profile'
       );
+
     } finally {
       setLoading(false);
     }
@@ -148,10 +164,53 @@ function MyProfile() {
         error.response?.data?.message ||
         'Failed to update profile'
       );
+
     } finally {
       setSaving(false);
     }
   };
+
+  // =====================================
+  // CHANGE CUSTOMER PASSWORD
+  // =====================================
+
+  const handleChangePassword = async (
+    values: ChangePasswordForm
+  ) => {
+    try {
+      setChangingPassword(true);
+
+      await api.post('/auth/change-password', {
+        currentPassword: values.currentPassword,
+        newPassword: values.newPassword,
+      });
+
+      passwordForm.resetFields();
+
+      message.success(
+        'Password changed successfully. Please log in again.'
+      );
+
+      // Backend clears ACCESS_TOKEN and REFRESH_TOKEN.
+      // Reloading also resets the frontend authentication state.
+      window.location.replace('/login');
+
+    } catch (error: any) {
+      console.error('Change password error:', error);
+
+      message.error(
+        error.response?.data?.message ||
+        'Failed to change password. Please try again.'
+      );
+
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  // =====================================
+  // LOADING
+  // =====================================
 
   if (loading) {
     return (
@@ -160,6 +219,10 @@ function MyProfile() {
       </div>
     );
   }
+
+  // =====================================
+  // PROFILE ERROR
+  // =====================================
 
   if (!profile) {
     return (
@@ -173,10 +236,16 @@ function MyProfile() {
     );
   }
 
+  // =====================================
+  // MAIN UI
+  // =====================================
+
   return (
     <div className="my-profile-page">
 
-      {/* PAGE HEADER */}
+      {/* =====================================
+          PAGE HEADER
+      ===================================== */}
 
       <div className="profile-page-header">
         <div>
@@ -188,7 +257,9 @@ function MyProfile() {
         </div>
       </div>
 
-      {/* PROFILE SUMMARY */}
+      {/* =====================================
+          PROFILE SUMMARY
+      ===================================== */}
 
       <Card className="profile-summary-card" bordered={false}>
 
@@ -237,7 +308,9 @@ function MyProfile() {
 
       </Card>
 
-      {/* PERSONAL INFORMATION */}
+      {/* =====================================
+          PERSONAL INFORMATION
+      ===================================== */}
 
       <Card className="personal-information-card" bordered={false}>
 
@@ -369,6 +442,167 @@ function MyProfile() {
 
             </div>
           )}
+
+        </Form>
+
+      </Card>
+
+      {/* =====================================
+          CHANGE PASSWORD
+      ===================================== */}
+
+      <Card
+        className="personal-information-card"
+        bordered={false}
+      >
+
+        <div className="profile-section-title">
+          <LockOutlined />
+
+          <Title level={4}>
+            Change Password
+          </Title>
+        </div>
+
+        <Text type="secondary">
+          Update your password regularly to keep your account secure.
+        </Text>
+
+        <Form
+          form={passwordForm}
+          layout="vertical"
+          onFinish={handleChangePassword}
+          autoComplete="off"
+          style={{ marginTop: 24 }}
+        >
+
+          <Row gutter={[24, 8]}>
+
+            {/* CURRENT PASSWORD */}
+
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Current Password"
+                name="currentPassword"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Please enter your current password',
+                  },
+                ]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined />}
+                  placeholder="Enter current password"
+                  size="large"
+                />
+              </Form.Item>
+            </Col>
+
+            {/* NEW PASSWORD */}
+
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="New Password"
+                name="newPassword"
+                rules={[
+                  {
+                    required: true,
+                    message: 'Please enter your new password',
+                  },
+                  {
+                    min: 8,
+                    message: 'Password must contain at least 8 characters',
+                  },
+                  {
+                    max: 100,
+                    message: 'Password cannot exceed 100 characters',
+                  },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (
+                        !value ||
+                        value !== getFieldValue('currentPassword')
+                      ) {
+                        return Promise.resolve();
+                      }
+
+                      return Promise.reject(
+                        new Error(
+                          'New password must be different from current password'
+                        )
+                      );
+                    },
+                  }),
+                ]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined />}
+                  placeholder="Enter new password"
+                  size="large"
+                />
+              </Form.Item>
+            </Col>
+
+            {/* CONFIRM PASSWORD */}
+
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Confirm New Password"
+                name="confirmPassword"
+                dependencies={['newPassword']}
+                rules={[
+                  {
+                    required: true,
+                    message: 'Please confirm your new password',
+                  },
+                  ({ getFieldValue }) => ({
+                    validator(_, value) {
+                      if (
+                        !value ||
+                        getFieldValue('newPassword') === value
+                      ) {
+                        return Promise.resolve();
+                      }
+
+                      return Promise.reject(
+                        new Error('Passwords do not match')
+                      );
+                    },
+                  }),
+                ]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined />}
+                  placeholder="Confirm new password"
+                  size="large"
+                />
+              </Form.Item>
+            </Col>
+
+          </Row>
+
+          {/* PASSWORD ACTIONS */}
+
+          <div className="profile-form-actions">
+
+            <Button
+              onClick={() => passwordForm.resetFields()}
+              disabled={changingPassword}
+            >
+              Clear
+            </Button>
+
+            <Button
+              type="primary"
+              htmlType="submit"
+              icon={<LockOutlined />}
+              loading={changingPassword}
+            >
+              Change Password
+            </Button>
+
+          </div>
 
         </Form>
 

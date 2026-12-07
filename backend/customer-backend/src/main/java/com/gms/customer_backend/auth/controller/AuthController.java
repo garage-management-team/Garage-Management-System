@@ -8,16 +8,20 @@ import com.gms.customer_backend.auth.dto.CustomerLoginResponse;
 import com.gms.customer_backend.auth.service.AuthService;
 import com.gms.customer_backend.common.response.ApiResponse;
 import com.gms.customer_backend.customer.entity.Customer;
-
+import com.gms.customer_backend.auth.dto.ForgotPasswordRequest;
+import com.gms.customer_backend.auth.dto.ResetPasswordRequest;
 import jakarta.validation.Valid;
-
+import com.gms.customer_backend.auth.dto.ChangePasswordRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
-
+import com.gms.customer_backend.auth.dto.ChangePasswordRequest;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import java.util.UUID;
 import org.springframework.web.bind.annotation.CookieValue;
 
 @RestController
@@ -208,5 +212,90 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(response);
         }
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+
+        authService.forgotPassword(request.getEmail());
+
+        ApiResponse<Void> response = new ApiResponse<>(
+                true,
+                "If the email is registered, a password reset link will be sent.",
+                null
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+
+        authService.resetPassword(
+                request.getToken(),
+                request.getNewPassword()
+        );
+
+        ApiResponse<Void> response = new ApiResponse<>(
+                true,
+                "Password reset successfully",
+                null
+        );
+
+        return ResponseEntity.ok(response);
+    }
+    @PostMapping("/change-password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request) {
+
+        // 1. Get authenticated customer
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        // 2. Extract customer ID from JWT principal
+        UUID customerId = UUID.fromString(
+                authentication.getPrincipal().toString()
+        );
+
+        // 3. Change password
+        authService.changePassword(
+                customerId,
+                request.currentPassword(),
+                request.newPassword()
+        );
+
+        // 4. Clear access token cookie
+        ResponseCookie accessCookie = ResponseCookie.from(
+                        "ACCESS_TOKEN", "")
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+
+        // 5. Clear refresh token cookie
+        ResponseCookie refreshCookie = ResponseCookie.from(
+                        "REFRESH_TOKEN", "")
+                .httpOnly(true)
+                .secure(false)
+                .path("/api/auth")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+
+        // 6. Return response
+        ApiResponse<Void> response = new ApiResponse<>(
+                true,
+                "Password changed successfully. Please log in again.",
+                null
+        );
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .body(response);
     }
 }

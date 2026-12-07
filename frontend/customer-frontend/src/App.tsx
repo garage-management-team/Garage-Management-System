@@ -12,11 +12,12 @@ import Bookings from './pages/bookings/Bookings';
 import MyBookings from './pages/MyBookings/MyBookings';
 import MyProfile from './pages/profile/MyProfile';
 import Notifications from './pages/notifications/Notifications';
-
+import ResetPassword from './pages/auth/ResetPassword';
 import ProtectedRoute from './components/ProtectedRoute';
+import ForgotPassword from './pages/auth/ForgotPassword';
 
 function App() {
-  return (
+  return (  
     <BrowserRouter>
       <Routes>
 
@@ -29,6 +30,9 @@ function App() {
         {/* Public routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+
 
         {/* Protected customer routes */}
         <Route element={<ProtectedRoute />}>
