@@ -112,4 +112,13 @@ public class ManagerRefreshTokenService {
             );
         }
     }
+
+    @Transactional
+    public void revokeRefreshToken(String rawToken) {
+        ManagerRefreshToken refreshToken = findByToken(rawToken);
+
+        refreshToken.setRevoked(true);
+
+        refreshTokenRepository.save(refreshToken);
+    }
 }

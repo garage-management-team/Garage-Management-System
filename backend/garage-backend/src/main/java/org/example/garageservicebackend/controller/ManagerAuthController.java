@@ -11,6 +11,8 @@ import org.example.garageservicebackend.dto.request.ManagerLoginRequest;
 import org.example.garageservicebackend.dto.response.ManagerLoginResponse;
 import org.example.garageservicebackend.dto.request.RefreshTokenRequest;
 import org.example.garageservicebackend.dto.response.RefreshTokenResponse;
+import org.example.garageservicebackend.dto.request.LogoutRequest;
+
 
 @RestController
 @RequestMapping("/api/auth")
@@ -44,6 +46,15 @@ public class ManagerAuthController {
                 managerAuthService.loginManager(request);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(
+            @Valid @RequestBody LogoutRequest request) {
+
+        managerAuthService.logout(request.getRefreshToken());
+
+        return ResponseEntity.ok("Logged out successfully.");
     }
 
     @PostMapping("/refresh")

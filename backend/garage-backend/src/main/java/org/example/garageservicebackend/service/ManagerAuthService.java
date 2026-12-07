@@ -185,6 +185,9 @@ public class ManagerAuthService {
                 jwtService.getJwtExpiration()
         );
     }
+    public void logout(String refreshToken) {
+        managerRefreshTokenService.revokeRefreshToken(refreshToken);
+    }
 
 
 
