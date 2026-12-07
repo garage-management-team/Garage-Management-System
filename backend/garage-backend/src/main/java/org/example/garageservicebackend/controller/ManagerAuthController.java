@@ -9,6 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.example.garageservicebackend.dto.request.ManagerLoginRequest;
 import org.example.garageservicebackend.dto.response.ManagerLoginResponse;
+import org.example.garageservicebackend.dto.request.RefreshTokenRequest;
+import org.example.garageservicebackend.dto.response.RefreshTokenResponse;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -40,6 +42,15 @@ public class ManagerAuthController {
 
         ManagerLoginResponse response =
                 managerAuthService.loginManager(request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<RefreshTokenResponse> refreshAccessToken(
+            @Valid @RequestBody RefreshTokenRequest request) {
+
+        RefreshTokenResponse response = managerAuthService.refreshAccessToken(request);
 
         return ResponseEntity.ok(response);
     }
