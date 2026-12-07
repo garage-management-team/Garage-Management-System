@@ -8,6 +8,7 @@ import java.util.UUID;
 public record SlotDetailsDTO(
         UUID slotId,
         UUID serviceTypeId,
+        UUID serviceGroupId,
         String serviceName,
         String description,
         BigDecimal price,
