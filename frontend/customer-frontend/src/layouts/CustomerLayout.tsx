@@ -1,8 +1,10 @@
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useNotifications } from '../context/NotificationContext';
 import { useState, useEffect } from 'react';
-import {getMyProfile} from '../services/customerService';
+import { getMyProfile } from '../services/customerService';
 import { EditOutlined } from '@ant-design/icons';
+
+import AIChatButton from "../components/AIChatButton";
 
 import {
   DashboardOutlined,
@@ -15,7 +17,6 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   DownOutlined,
-  SettingOutlined,
 } from '@ant-design/icons';
 
 import {
@@ -27,12 +28,10 @@ import {
   Badge,
   Breadcrumb,
   Dropdown,
-  Space,
 } from 'antd';
 
 import type { MenuProps } from 'antd';
-import type {CustomerProfile} from '../types/customer.types';
-import { logoutCustomer } from '../services/authService';
+import type { CustomerProfile } from '../types/customer.types';
 import { useAuth } from '../context/AuthContext';
 import './CustomerLayout.css';
 
@@ -46,7 +45,9 @@ function CustomerLayout() {
   const { logout } = useAuth();
 
   const [collapsed, setCollapsed] = useState(false);
-  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
+
+  const { unreadCount } = useNotifications();
 
   // Page titles
   const pageTitles: Record<string, string> = {
@@ -62,10 +63,6 @@ function CustomerLayout() {
   const currentPage =
     pageTitles[location.pathname] || 'Dashboard';
 
-
-     const {unreadCount} = useNotifications(); 
-
-     
   // Sidebar menu
   const menuItems: MenuProps['items'] = [
 
@@ -111,9 +108,11 @@ function CustomerLayout() {
           label: (
             <span className="notification-menu-label">
               Notifications
-              <Badge count={unreadCount}
-               overflowCount={99}
-               size="small" />
+              <Badge
+                count={unreadCount}
+                overflowCount={99}
+                size="small"
+              />
             </span>
           ),
         },
@@ -127,59 +126,70 @@ function CustomerLayout() {
 
   ];
 
+  // Fetch customer profile
+  useEffect(() => {
 
-  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
-
-    useEffect(() => {
     const fetchProfile = async () => {
-        try {
+
+      try {
+
         const response = await getMyProfile();
         setCustomer(response);
-        } catch (error) {
+
+      } catch (error) {
+
         console.error('Failed to load customer profile:', error);
-        }
+
+      }
+
     };
 
     fetchProfile();
-    }, []);
+
+  }, []);
 
   // Navigate when sidebar item is clicked
   const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
-      navigate(key);
+    navigate(key);
   };
 
-const handleLogout = async () => {
+  // Logout
+  const handleLogout = async () => {
 
-  try {
+    try {
 
-    await logout();
+      await logout();
 
-    navigate('/login', { replace: true });
+      navigate('/login', { replace: true });
 
-  } catch (error) {
+    } catch (error) {
 
-    console.error('Logout failed:', error);
+      console.error('Logout failed:', error);
 
-  }
+    }
 
-};
+  };
 
   // Profile dropdown
   const profileItems: MenuProps['items'] = [
+
     {
       key: 'profile',
       icon: <UserOutlined />,
       label: 'My Profile',
     },
+
     {
       type: 'divider',
     },
+
     {
       key: 'logout',
       icon: <LogoutOutlined />,
       label: 'Logout',
       danger: true,
     },
+
   ];
 
   const handleProfileMenuClick: MenuProps['onClick'] = ({ key }) => {
@@ -196,188 +206,204 @@ const handleLogout = async () => {
 
   return (
 
-    <Layout className="customer-layout">
+    <>
+      <Layout className="customer-layout">
 
-      {/* SIDEBAR */}
+        {/* SIDEBAR */}
 
-      <Sider
-        width={289}
-        collapsedWidth={80}
-        collapsed={collapsed}
-        collapsible
-        trigger={null}
-        className="customer-sidebar"
-      >
+        <Sider
+          width={289}
+          collapsedWidth={80}
+          collapsed={collapsed}
+          collapsible
+          trigger={null}
+          className="customer-sidebar"
+        >
 
-        <div className="sidebar-logo">
+          <div className="sidebar-logo">
 
-          <img
-                src="/gms-logo.png"
-                alt="GMS Logo"
-                className="logo-image"
+            <img
+              src="/gms-logo.png"
+              alt="GMS Logo"
+              className="logo-image"
             />
 
-          {!collapsed && (
+            {!collapsed && (
 
-            <div className="logo-text">
+              <div className="logo-text">
                 <h2 className="logo-title">AutoCare</h2>
+
                 <span className="logo-subtitle">
-                    Garage System
+                  Garage System
                 </span>
-            </div>
+              </div>
 
-          )}
-
-        </div>
-
-        {/* Navigation */}
-
-        <Menu
-          theme="dark"
-          mode="inline"
-          inlineCollapsed={collapsed}
-          selectedKeys={[location.pathname]}
-          items={menuItems}
-          onClick={handleMenuClick}
-          className="sidebar-menu"
-        />
-
-        {/* Sidebar Footer */}
-
-        <div className="sidebar-footer">
-
-          <Button
-            type="text"
-            icon={<LogoutOutlined />}
-            onClick={handleLogout}
-            className="logout-button"
-            block
-          >
-            {!collapsed && 'Logout'}
-          </Button>
-
-          <Button
-            type="text"
-            icon={
-              collapsed
-                ? <MenuUnfoldOutlined />
-                : <MenuFoldOutlined />
-            }
-            onClick={() => setCollapsed(!collapsed)}
-            className="collapse-button"
-          />
-
-        </div>
-
-      </Sider>
-
-      {/* MAIN LAYOUT */}
-
-      <Layout className="customer-main-layout">
-
-        {/* HEADER */}
-
-        <Header className="customer-header">
-
-          {/* Header Left */}
-
-          <div className="header-page-info">
-
-            <Breadcrumb
-              items={[
-                {
-                  title: 'AGS',
-                },
-                {
-                  title: (
-                    <span className="breadcrumb-active">
-                      {currentPage.toUpperCase()}
-                    </span>
-                  ),
-                },
-              ]}
-            />
-
-            <Title level={4}>
-              {currentPage}
-            </Title>
+            )}
 
           </div>
 
-          {/* Header Right */}
+          {/* Navigation */}
 
-          <div className="header-actions">
+          <Menu
+            theme="dark"
+            mode="inline"
+            inlineCollapsed={collapsed}
+            selectedKeys={[location.pathname]}
+            items={menuItems}
+            onClick={handleMenuClick}
+            className="sidebar-menu"
+          />
 
-            {/* Notifications */}
+          {/* Sidebar Footer */}
+
+          <div className="sidebar-footer">
 
             <Button
               type="text"
-              className="header-notification-button"
-              onClick={() => navigate('/notifications')}
+              icon={<LogoutOutlined />}
+              onClick={handleLogout}
+              className="logout-button"
+              block
             >
-              <Badge dot={unreadCount > 0} offset={[-2, 3]}>
-                <BellOutlined
-                style={{
-                fontSize: 22,
-                cursor: 'pointer',
-                }} 
-                />
-              </Badge>
+              {!collapsed && 'Logout'}
             </Button>
 
-            <div className="header-divider" />
-
-            {/* Customer Profile */}
-
-            <Dropdown
-              menu={{
-                items: profileItems,
-                onClick: handleProfileMenuClick,
-              }}
-              trigger={['click']}
-              placement="bottomRight"
-            >
-
-             <div className="customer-profile">
-
-                <Avatar className="customer-avatar">
-                    {customer
-                    ? `${customer.firstName?.charAt(0) ?? ''}${customer.lastName?.charAt(0) ?? ''}`.toUpperCase()
-                    : <UserOutlined />
-                    }
-                </Avatar>
-
-                <div className="customer-profile-info">
-
-                    <Text strong>
-                    {customer?.firstName ?? 'Loading...'}
-                    </Text>
-
-                    <Text type="secondary">
-                    {customer?.lastName ?? ''}
-                    </Text>
-
-                </div>
-
-                <DownOutlined className="profile-arrow" />
-
-                </div>
-            </Dropdown>
+            <Button
+              type="text"
+              icon={
+                collapsed
+                  ? <MenuUnfoldOutlined />
+                  : <MenuFoldOutlined />
+              }
+              onClick={() => setCollapsed(!collapsed)}
+              className="collapse-button"
+            />
 
           </div>
 
-        </Header>
+        </Sider>
 
-        {/* PAGE CONTENT */}
+        {/* MAIN LAYOUT */}
 
-        <Content className="customer-content">
+        <Layout className="customer-main-layout">
 
-          <Outlet />
+          {/* HEADER */}
 
-        </Content>
+          <Header className="customer-header">
+
+            {/* Header Left */}
+
+            <div className="header-page-info">
+
+              <Breadcrumb
+                items={[
+                  {
+                    title: 'AGS',
+                  },
+                  {
+                    title: (
+                      <span className="breadcrumb-active">
+                        {currentPage.toUpperCase()}
+                      </span>
+                    ),
+                  },
+                ]}
+              />
+
+              <Title level={4}>
+                {currentPage}
+              </Title>
+
+            </div>
+
+            {/* Header Right */}
+
+            <div className="header-actions">
+
+              {/* Notifications */}
+
+              <Button
+                type="text"
+                className="header-notification-button"
+                onClick={() => navigate('/notifications')}
+              >
+
+                <Badge dot={unreadCount > 0} offset={[-2, 3]}>
+
+                  <BellOutlined
+                    style={{
+                      fontSize: 22,
+                      cursor: 'pointer',
+                    }}
+                  />
+
+                </Badge>
+
+              </Button>
+
+              <div className="header-divider" />
+
+              {/* Customer Profile */}
+
+              <Dropdown
+                menu={{
+                  items: profileItems,
+                  onClick: handleProfileMenuClick,
+                }}
+                trigger={['click']}
+                placement="bottomRight"
+              >
+
+                <div className="customer-profile">
+
+                  <Avatar className="customer-avatar">
+
+                    {customer
+                      ? `${customer.firstName?.charAt(0) ?? ''}${customer.lastName?.charAt(0) ?? ''}`.toUpperCase()
+                      : <UserOutlined />
+                    }
+
+                  </Avatar>
+
+                  <div className="customer-profile-info">
+
+                    <Text strong>
+                      {customer?.firstName ?? 'Loading...'}
+                    </Text>
+
+                    <Text type="secondary">
+                      {customer?.lastName ?? ''}
+                    </Text>
+
+                  </div>
+
+                  <DownOutlined className="profile-arrow" />
+
+                </div>
+
+              </Dropdown>
+
+            </div>
+
+          </Header>
+
+          {/* PAGE CONTENT */}
+
+          <Content className="customer-content">
+
+            <Outlet />
+
+          </Content>
+
+        </Layout>
 
       </Layout>
-    </Layout>
+
+      {/* GLOBAL AI CHATBOT */}
+
+      <AIChatButton />
+
+    </>
 
   );
 
