@@ -35,8 +35,9 @@ services:
       MAIL_PORT: 587
       MAIL_USERNAME: ${MAIL_USERNAME}
       MAIL_PASSWORD: ${MAIL_PASSWORD}
-      MAIL_FROM: y{MAIL_USERNAME}
+      MAIL_FROM: ${MAIL_USERNAME}
       FRONTEND_URL: http://localhost:5173
+      GROQ_API_KEY: ${GROQ_API_KEY}
 
     extra_hosts:
       - "host.docker.internal:host-gateway"
