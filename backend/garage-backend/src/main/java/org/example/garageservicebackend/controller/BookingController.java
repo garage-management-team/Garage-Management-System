@@ -20,13 +20,14 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
-    // Get all bookings or filter by status
+    // Get all bookings or filter by status and service type
     @GetMapping
     public ResponseEntity<List<BookingResponseDTO>> getAllBookings(
-            @RequestParam(required = false) Booking.BookingStatus status
+            @RequestParam(required = false) Booking.BookingStatus status,
+            @RequestParam(required = false) UUID serviceTypeId
     ) {
         return ResponseEntity.ok(
-                bookingService.getAllBookings(status)
+                bookingService.getAllBookings(status, serviceTypeId)
         );
     }
 
@@ -63,4 +64,6 @@ public class BookingController {
                 )
         );
     }
+
+
 }

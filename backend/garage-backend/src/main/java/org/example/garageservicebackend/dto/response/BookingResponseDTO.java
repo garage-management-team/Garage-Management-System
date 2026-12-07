@@ -9,6 +9,11 @@ public record BookingResponseDTO(
         UUID bookingId,
         UUID customerId,
         UUID vehicleId,
+
+        CustomerInformationDTO customer,
+        VehicleInformationDTO vehicle,
+
+        String staffName,
         BookingStatus bookingStatus,
         String customerNote,
         String rejectionReason,
