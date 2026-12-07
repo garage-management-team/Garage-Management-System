@@ -375,4 +375,24 @@ public class BookingService {
     }
 
 
+    // Get a specific booking belonging to the authenticated customer
+    @Transactional(readOnly = true)
+    public BookingResponse getBookingDetails(
+            UUID customerId,
+            UUID bookingId
+    ) {
+        Booking booking = bookingRepository
+                .findByBookingIdAndCustomer_CustomerId(
+                        bookingId,
+                        customerId
+                )
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Booking not found for this customer"
+                        )
+                );
+
+        return mapToResponse(booking);
+    }
+
 }

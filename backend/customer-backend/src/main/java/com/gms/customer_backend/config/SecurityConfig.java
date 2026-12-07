@@ -51,7 +51,7 @@ public class SecurityConfig {
                                 "/api/auth/reset-password",
                                 "/api/auth/logout"
                         ).permitAll()
-
+                       // .requestMatchers("/api/ai/**").permitAll()
                         .anyRequest().authenticated()
                 );
 
