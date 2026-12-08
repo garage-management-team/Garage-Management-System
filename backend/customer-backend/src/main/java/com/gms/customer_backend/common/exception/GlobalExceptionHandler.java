@@ -12,6 +12,7 @@ import com.gms.customer_backend.common.exception.InvalidCredentialsException;
 import com.gms.customer_backend.common.exception.CustomerNotAuthenticatedException;
 import com.gms.customer_backend.common.exception.VehicleNotFoundException;
 import com.gms.customer_backend.common.exception.GarageServiceUnavailableException;
+import com.gms.customer_backend.common.exception.VehicleHasBookingsException;
 import org.springframework.validation.FieldError;
 
 @RestControllerAdvice
@@ -143,6 +144,22 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(response);
+    }
+
+
+    @ExceptionHandler(VehicleHasBookingsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleVehicleHasBookings(
+            VehicleHasBookingsException exception) {
+
+        ApiResponse<Void> response = new ApiResponse<>(
+                false,
+                exception.getMessage(),
+                null
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
                 .body(response);
     }
 }

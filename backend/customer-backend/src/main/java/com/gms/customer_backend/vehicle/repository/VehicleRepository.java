@@ -19,4 +19,5 @@ public interface VehicleRepository extends JpaRepository<Vehicle, UUID> {
     );
 
     boolean existsByRegistrationNumber(String registrationNumber);
+
 }

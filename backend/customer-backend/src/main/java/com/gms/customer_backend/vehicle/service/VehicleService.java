@@ -6,7 +6,9 @@ import com.gms.customer_backend.vehicle.dto.VehicleCreateRequest;
 import com.gms.customer_backend.vehicle.dto.VehicleResponse;
 import com.gms.customer_backend.vehicle.entity.Vehicle;
 import com.gms.customer_backend.vehicle.repository.VehicleRepository;
+import com.gms.customer_backend.booking.repository.BookingRepository;
 import com.gms.customer_backend.common.exception.VehicleNotFoundException;
+import com.gms.customer_backend.common.exception.VehicleHasBookingsException;
 import com.gms.customer_backend.vehicle.dto.VehicleUpdateRequest;
 import com.gms.customer_backend.booking.service.BookingService;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class VehicleService {
 
+    private final BookingRepository bookingRepository;
     private final VehicleRepository vehicleRepository;
     private final CustomerService customerService;
     private final BookingService bookingService;
@@ -145,6 +148,12 @@ public class VehicleService {
                 .orElseThrow(() -> new VehicleNotFoundException(
                         "Vehicle not found"
                 ));
+
+        if (bookingRepository.existsByVehicle_VehicleId(vehicleId)) {
+            throw new VehicleHasBookingsException(
+                    "This vehicle cannot be deleted because it has existing bookings."
+            );
+        }
 
         vehicleRepository.delete(vehicle);
     }

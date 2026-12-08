@@ -47,4 +47,5 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             LocalDate startDate,
             LocalDate endDate
     );
+    boolean existsByVehicle_VehicleId(UUID vehicleId);
 }
