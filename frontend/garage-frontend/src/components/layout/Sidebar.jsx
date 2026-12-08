@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { useLocation, useNavigate } from "react-router-dom";
+import api from "../../services/api";
 
 const { Sider } = Layout;
 
@@ -69,14 +70,34 @@ function Sidebar() {
     },
   ];
 
-  // Handle navigation and logout
-  const handleMenuClick = ({ key }) => {
-    if (key === "logout") {
+  // Handle logout
+  const handleLogout = async () => {
+    const refreshToken = localStorage.getItem("refreshToken");
+
+    try {
+      if (refreshToken) {
+        await api.post("/auth/logout", {
+          refreshToken: refreshToken,
+        });
+      }
+    } catch (error) {
+      console.error("Logout API failed:", error);
+    } finally {
+      // Clear authentication data
       localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
       localStorage.removeItem("managerDetails");
       localStorage.removeItem("tokenExpiration");
 
+      // Redirect to login
       navigate("/login", { replace: true });
+    }
+  };
+
+  // Handle navigation and logout
+  const handleMenuClick = ({ key }) => {
+    if (key === "logout") {
+      handleLogout();
       return;
     }
 
@@ -108,7 +129,6 @@ function Sidebar() {
       }}
     >
       <div className="flex flex-col h-full">
-
         {/* Logo Section */}
         <div className="flex items-center gap-3 px-7 h-24 border-b border-gray-100 shrink-0">
           <div className="flex items-center justify-center text-[#6338D8]">
@@ -164,7 +184,6 @@ function Sidebar() {
 
           <div className="absolute inset-0 backdrop-blur-[2px]" />
         </div>
-
       </div>
     </Sider>
   );

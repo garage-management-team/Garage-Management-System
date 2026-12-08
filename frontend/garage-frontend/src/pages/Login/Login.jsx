@@ -231,10 +231,12 @@ function Login() {
                             />
                         </Form.Item>
 
+                       
                         {/* Forgot Password */}
                         <div>
                             <button
                                 type="button"
+                                onClick={() => navigate("/forgot-password")}
                                 className="text-sm text-gray-500 underline hover:text-[#6338D8]"
                             >
                                 Forgot password?

@@ -13,6 +13,7 @@ public class ManagerLoginResponse {
     private String fullName;
     private String email;
     private String accessToken;
+    private String refreshToken;
     private String tokenType;
     private long expiresIn;
 }
