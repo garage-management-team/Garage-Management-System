@@ -8,6 +8,16 @@ import com.gms.customer_backend.customer.service.CustomerService;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.UUID;
+
+import org.springframework.ai.tool.annotation.Tool;
+
+import com.gms.customer_backend.booking.dto.request.BookingCreateRequest;
+import com.gms.customer_backend.booking.dto.response.BookingResponse;
+
+
 import java.util.List;
 import java.util.UUID;
 
@@ -64,7 +74,7 @@ public class BookingInformationTools {
 
             This tool returns accepted bookings with next service dates
             between today and the next seven days.
-
+            sometimes this called upcoming bookings.
             Use when the customer asks:
             - What services are coming up?
             - Do I have any upcoming service reminders?
@@ -136,5 +146,51 @@ public class BookingInformationTools {
 
         return "Booking ID: " + booking.getBookingId()
                 + "\nBooking Status: " + booking.getStatus();
+    }
+
+    @Tool(description = """
+    Create a garage service booking for the authenticated customer.
+
+    Required information:
+    - vehicleId
+    - serviceId
+    - slotId
+    - bookingDate
+    - startTime
+    - endTime
+
+    Only create a booking after the customer explicitly confirms
+    the booking summary.
+
+    Never invent IDs, dates, or times.
+    Use only information retrieved from backend tools.
+    """)
+    public BookingResponse createBooking(
+            UUID vehicleId,
+            UUID serviceId,
+            UUID slotId,
+            LocalDate bookingDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            String customerNote,
+            boolean customerConfirmed) {
+
+        if (!customerConfirmed) {
+            throw new IllegalArgumentException(
+                    "Customer confirmation is required before booking.");
+        }
+
+        BookingCreateRequest request = new BookingCreateRequest();
+        request.setVehicleId(vehicleId);
+        request.setServiceId(serviceId);
+        request.setSlotId(slotId);
+        request.setBookingDate(bookingDate);
+        request.setStartTime(startTime);
+        request.setEndTime(endTime);
+        request.setCustomerNote(customerNote);
+
+        UUID customerId = getCurrentCustomerId();
+
+        return bookingService.createBooking(customerId, request);
     }
 }

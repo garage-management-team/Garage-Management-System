@@ -14,7 +14,6 @@ import {
 } from '@ant-design/icons';
 
 import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 
 import './AIChatWindow.css';
 
@@ -156,27 +155,21 @@ const AIChatWindow = ({
                     </div>
                   ) : (
                     <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      components={{
-                        table: ({ children }) => (
-                          <div className="markdown-table-wrapper">
-                            <table>{children}</table>
-                          </div>
-                        ),
-                        a: ({ children, href }) => (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {children}
-                          </a>
-                        ),
-                      }}
-                    >
-                      {message.content}
-                    </ReactMarkdown>
-                  )}
+                        components={{
+                          a: ({ children, href }) => (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {children}
+                            </a>
+                          ),
+                        }}
+                      >
+                        {message.content}
+                      </ReactMarkdown>
+                                        )}
 
                 </div>
 

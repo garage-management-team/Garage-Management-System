@@ -88,7 +88,8 @@ public class SecurityConfig {
 
         // Allow Garage Manager Frontend
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
+                List.of("http://localhost:5173",
+                        "http://localhost:5174")
         );
 
         // Allow required HTTP methods
