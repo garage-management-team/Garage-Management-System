@@ -32,7 +32,7 @@ public class ManagerRefreshTokenService {
     @Transactional
     public String createRefreshToken(GarageManager manager) {
 
-        refreshTokenRepository.deleteByManager_ManagerId(
+        refreshTokenRepository.revokeByManagerId(
                 manager.getManagerId()
         );
 
@@ -47,6 +47,7 @@ public class ManagerRefreshTokenService {
                         refreshTokenExpiration * 1_000_000
                 )
         );
+        refreshToken.setRevoked(false);
 
         refreshTokenRepository.save(refreshToken);
 
