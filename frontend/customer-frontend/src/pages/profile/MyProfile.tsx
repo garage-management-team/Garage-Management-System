@@ -25,7 +25,6 @@ import {
   LockOutlined,
 } from '@ant-design/icons';
 
-import { useNavigate } from 'react-router-dom';
 
 import {
   getMyProfile,
@@ -53,7 +52,6 @@ function MyProfile() {
   const [form] = Form.useForm();
   const [passwordForm] = Form.useForm();
 
-  const navigate = useNavigate();
 
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
 

@@ -2,7 +2,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useNotifications } from '../context/NotificationContext';
 import { useState, useEffect } from 'react';
 import { getMyProfile } from '../services/customerService';
-import { EditOutlined } from '@ant-design/icons';
+
 
 import AIChatButton from "../components/AIChatButton";
 

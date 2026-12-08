@@ -229,7 +229,6 @@ function Dashboard() {
 
   const pendingPercentage = getPercentage(pendingCount);
 
-  const rejectedPercentage = getPercentage(rejectedCount);
 
   // =====================================
   // NEXT SCHEDULED SERVICE
