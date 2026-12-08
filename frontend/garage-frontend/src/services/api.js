@@ -48,6 +48,8 @@ api.interceptors.response.use(
             "/auth/login",
             "/auth/logout",
             "/auth/refresh",
+            "/auth/forgot-password",
+            "/auth/reset-password",
         ];
 
         const isAuthEndpoint = authEndpoints.some((endpoint) =>

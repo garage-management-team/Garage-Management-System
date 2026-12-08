@@ -27,3 +27,11 @@ export const loginManager = async (credentials) => {
 
     return response.data;
 };
+
+export const forgotPassword = async (email) => {
+    const response = await api.post("/auth/forgot-password", {
+        email: email,
+    });
+
+    return response.data;
+};

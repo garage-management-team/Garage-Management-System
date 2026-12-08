@@ -12,16 +12,22 @@ import org.example.garageservicebackend.dto.response.ManagerLoginResponse;
 import org.example.garageservicebackend.dto.request.RefreshTokenRequest;
 import org.example.garageservicebackend.dto.response.RefreshTokenResponse;
 import org.example.garageservicebackend.dto.request.LogoutRequest;
-
+import org.example.garageservicebackend.dto.request.ForgotPasswordRequest;
+import org.example.garageservicebackend.dto.request.ResetPasswordRequest;
+import org.example.garageservicebackend.service.ManagerPasswordResetService;
 
 @RestController
 @RequestMapping("/api/auth")
 public class ManagerAuthController {
 
     private final ManagerAuthService managerAuthService;
+    private final ManagerPasswordResetService managerPasswordResetService;
 
-    public ManagerAuthController(ManagerAuthService managerAuthService) {
+    public ManagerAuthController(
+            ManagerAuthService managerAuthService,
+            ManagerPasswordResetService managerPasswordResetService) {
         this.managerAuthService = managerAuthService;
+        this.managerPasswordResetService = managerPasswordResetService;
     }
 
     @PostMapping("/register")
@@ -65,4 +71,30 @@ public class ManagerAuthController {
 
         return ResponseEntity.ok(response);
     }
+
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<String> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+
+        managerPasswordResetService.sendPasswordResetEmail(
+                request.getEmail()
+        );
+
+        return ResponseEntity.ok(
+                "If the email is registered, a password reset link has been sent."
+        );
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+
+        managerPasswordResetService.resetPassword(request);
+
+        return ResponseEntity.ok(
+                "Password has been reset successfully."
+        );
+    }
+
 }
